@@ -27,9 +27,21 @@ say "warming up HyperFrames (first run downloads it)"
 npx --yes hyperframes@0.8.34 --version >/dev/null 2>&1 || echo "warning: could not run hyperframes yet; the first render will retry"
 
 if [ "${1:-}" = "--voice" ] || [ "${1:-}" = "--stick" ]; then
+  # the voice packages (kokoro-onnx) need Python 3.10+, but macOS's built-in python3 is 3.9:
+  # pick the newest python3.1x on PATH instead of whatever "python3" happens to be
+  VPY=""
+  for c in python3.13 python3.12 python3.11 python3.10 python3; do
+    p=$(command -v "$c" 2>/dev/null) || continue
+    if "$p" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; then VPY="$p"; break; fi
+  done
+  [ -n "$VPY" ] || { echo "the voice needs Python 3.10+ (Mac: brew install python@3.12)"; exit 1; }
+  if [ -x "$KIT/.venv/bin/python" ] && ! "$KIT/.venv/bin/python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)'; then
+    say "kit/.venv was made with Python < 3.10; rebuilding it"
+    rm -rf "$KIT/.venv"
+  fi
   if [ ! -x "$KIT/.venv/bin/python" ]; then
-    say "making kit/.venv"
-    "$PY" -m venv "$KIT/.venv"
+    say "making kit/.venv with $("$VPY" --version)"
+    "$VPY" -m venv "$KIT/.venv"
   fi
   "$KIT/.venv/bin/python" -m pip install -q --upgrade pip
   "$KIT/.venv/bin/python" -m pip install -q numpy scipy soundfile kokoro-onnx sherpa-onnx
