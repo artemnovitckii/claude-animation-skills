@@ -31,7 +31,7 @@ See them moving: **[novitckii.com/resources/animation-styles](https://novitckii.
 
 ## Install
 
-You need macOS or Linux with **ffmpeg**, **Node.js 18+** and **Python 3.9+**.
+You need macOS or Linux with **ffmpeg**, **Node.js 18+** and **Python 3.9+** (**3.10+** for the `--voice` setup; on a Mac, `brew install python@3.12`, and the setup finds it even though `python3` is still Apple's 3.9).
 
 ```bash
 brew install ffmpeg node        # if you don't have them
