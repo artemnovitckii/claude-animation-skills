@@ -28,6 +28,18 @@ PY="$KIT/.venv/bin/python"
 ```
 Needs ffmpeg, Node and Python 3.9+. It renders with WebGL in headless Chrome: about 0.2 to 0.5 s a frame on a Mac, a few minutes for a short. On a machine without a usable GPU, set `GL=swiftshader` (much slower).
 
+### On Windows
+`python3` is often the Microsoft Store stub and the venv lives in `Scripts\`, so use this instead (PowerShell):
+```powershell
+$KIT = (Resolve-Path "$SKILL_DIR\..\..\kit").Path
+if (-not (Test-Path "$KIT\node_modules\playwright")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" }
+if (-not (Test-Path "$KIT\.venv\Scripts\python.exe") -or -not (Test-Path "$KIT\models")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" -Voice }
+$PY = "$KIT\.venv\Scripts\python.exe"
+```
+In the steps below: use `python` (or `py`) where it says `python3`; for step 2 use
+`Copy-Item -Recurse "$SKILL_DIR\engine" <project>; New-Item -ItemType Junction -Path <project>\node_modules -Target "$KIT\node_modules"`
+(a junction needs no admin rights, unlike `ln -s`). Everything else (`node render.mjs`, `ffmpeg`) runs unchanged.
+
 ## The engine
 | File | What |
 |---|---|
