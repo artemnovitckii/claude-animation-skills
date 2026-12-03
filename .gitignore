@@ -3,6 +3,8 @@ kit/vendor/
 kit/models
 kit/models/
 kit/.venv/
+dist/
+projects/
 __pycache__/
 .work/
 *.snaps/

@@ -44,11 +44,18 @@ A reel is one folder:
 1. **Script.** About 110 to 120 words for 38 to 40 seconds, one idea per sentence: a "what if" hook, the common belief, a turn on "But", examples that build, one shot that shows the mechanism, and a payoff that answers the hook. Show it to the user before animating.
 2. **Facts.** Check every claim with sources. Hedge theories ("scientists think").
 3. **Folder.** `cp -r "$ENGINE/template" <reel>`, then empty its `audio/` and replace `script.json` (and `captions.json`).
-4. **Voice.** In the folder: `"$PY" "$ENGINE/tools/tts_kokoro.py"` (free) or the user's own recording, or ElevenLabs with `ELEVENLABS_API_KEY` (`"$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3`). Put the take at `audio/vo.wav`, then `"$PY" "$ENGINE/tools/align.py" audio/vo.wav` and read the word times in `audio/words_new.json`.
+4. **Voice.** Choose one:
+   - **Gemini TTS (Indonesian & English, recommended for ID/EN):** run `python3 "$KIT/tts_gemini.py" --script script.json --out audio/vo_gemini.wav` (primary `gemini-3.8-flash-tts` with automatic fallback to `gemini-2.5-flash-preview-tts`, multi-key round-robin via comma-separated `GEMINI_API_KEY`). If `GEMINI_API_KEY` is not set, ask the user for their key and show the step-by-step guide (Google AI Studio: `https://aistudio.google.com/apikey` -> login -> Create API key -> copy; supports comma-separated multi-key `key1,key2`). Also ask the user to choose:
+     - **Karakter VO (`--persona`)**: `anak_laki` (Anak laki-laki), `anak_perempuan` (Anak perempuan), `laki_dewasa` (Laki-laki dewasa), `perempuan_dewasa` (Perempuan dewasa), `orang_tua_laki` (Orang tua laki-laki), `orang_tua_perempuan` (Orang tua perempuan), atau `custom` (mis. suara robot).
+     - **Style (`--style`)**: `ceria`, `berwibawa`, `lucu`, `ekspresif`, `bersemangat`, `explainer`, `story_ceria` (Story teller ceria), `story_tegang` (Story teller tegang), atau `custom`.
+   - **Kokoro (free local, English only):** `"$PY" "$ENGINE/tools/tts_kokoro.py"`
+   - **ElevenLabs:** `"$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3` (needs `ELEVENLABS_API_KEY`)
+   - **User's own recording.**
+   Put the take at `audio/vo.wav`, then run `"$PY" "$ENGINE/tools/align.py" audio/vo.wav` (uses Gemini alignment automatically for Indonesian or when `ALIGNER=gemini`, or local Parakeet for English) and read the word times in `audio/words_new.json`.
 5. **Shots.** Rewrite `web/shots.js`: about 10 to 12 setups, most 2 to 4 s, the explainer shot longer. A new idea gets a new setup. Start the hook in action on frame 1. Keep faces and key props out of the caption band (y about 1250 to 1420) and inside Instagram's safe area (x 100 to 980, y 220 to 1500).
 6. **Stills.** From the folder: `node "$ENGINE/tools/render.js" stills 1.5,4.2,9.0` writes `stills/`. Look at the busiest moments and fix them before a full render.
 7. **Sound.** Edit the cues in `audio.py` against the word times.
-8. **Build.** `bash "$ENGINE/make.sh" <reel>` (keeps `audio/vo.wav`; pass `kokoro`, `elevenlabs` or a file to replace it). `WORKERS=8` on a machine with more cores. `AUDIO_ONLY=1` remixes the sound without re-rendering.
+8. **Build.** `bash "$ENGINE/make.sh" <reel>` (keeps `audio/vo.wav`; pass `gemini`, `kokoro`, `elevenlabs` or a file to replace it). `WORKERS=8` on a machine with more cores. `AUDIO_ONLY=1` remixes the sound without re-rendering.
 9. **Hand over** `<reel>/<name>.mp4`.
 
 ## Style

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f8fafc;--fg:#0f172a;--mute:#475569;--card:#ffffff;--border:#e2e8f0;--accent:#2563eb}
+.dark{--bg:#0b1120;--fg:#f8fafc;--mute:#cbd5e1;--card:#111827;--border:#1e293b}
+html,body{width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+#root{position:relative;width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;padding:8%;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 22px 'Inter';color:var(--mute)}
+.deck-name{color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.stage{position:relative;flex:1;display:flex;align-items:center}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:26px;opacity:0}
+.slide h2{font:700 66px/1.08 'Inter Tight';letter-spacing:-.03em}
+.bullets{display:flex;flex-direction:column;gap:16px}
+.b{padding:20px 26px;border-radius:16px;background:var(--card);border:1px solid var(--border);border-left:6px solid var(--accent);font:500 28px/1.4 'Inter';color:var(--mute)}
+.prog{width:100%;height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:var(--accent)}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="__WIDTH__" data-height="__HEIGHT__">
+  <div class="top"><span class="deck-name" id="deckName"></span><span id="counter">01 / 01</span></div>
+  <div class="stage" id="stage"></div>
+  <div class="prog"><div class="prog-fill" id="prog"></div></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function(){
+  const SPEC = __SPEC__;
+  if (SPEC.dark) document.documentElement.classList.add('dark');
+  if (SPEC.accent) document.documentElement.style.setProperty('--accent', SPEC.accent);
+  document.getElementById('deckName').textContent = SPEC.deck_title || 'PRESENTATION';
+
+  const slides = (SPEC.slides || []).slice(0, 5);
+  const stage = document.getElementById('stage');
+  slides.forEach((s) => {
+    const el = document.createElement('div');
+    el.className = 'slide';
+    const h = document.createElement('h2'); h.textContent = s.title || '';
+    const ul = document.createElement('div'); ul.className = 'bullets';
+    (s.bullets || []).slice(0, 4).forEach((b) => {
+      const bi = document.createElement('div'); bi.className = 'b'; bi.textContent = b;
+      ul.appendChild(bi);
+    });
+    el.appendChild(h); el.appendChild(ul);
+    stage.appendChild(el);
+  });
+
+  const dur = parseFloat(document.getElementById('root').dataset.duration) || 7.0;
+  const per = dur / Math.max(1, slides.length);
+  const tl = window.gsap.timeline({ paused: true });
+  const counter = document.getElementById('counter');
+
+  stage.querySelectorAll('.slide').forEach((el, i) => {
+    const t0 = i * per;
+    tl.call(() => { counter.textContent = `0${i + 1} / 0${slides.length}`; }, null, t0)
+      .fromTo(el, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'expo.out' }, t0);
+    if (i < slides.length - 1) {
+      tl.to(el, { x: -60, opacity: 0, duration: 0.35, ease: 'power2.in' }, t0 + per - 0.35);
+    }
+  });
+  tl.to('#prog', { width: '100%', duration: dur, ease: 'none' }, 0);
+  tl.set({}, {}, __DURATION__);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body></html>

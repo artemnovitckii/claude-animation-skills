@@ -22,6 +22,18 @@ if [ ! -s "$KIT/vendor/gsap.min.js" ]; then
   say "fetching GSAP"
   curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js -o "$KIT/vendor/gsap.min.js"
 fi
+if [ ! -s "$KIT/vendor/anime.min.js" ]; then
+  say "fetching Anime.js"
+  curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js -o "$KIT/vendor/anime.min.js"
+fi
+if [ ! -s "$KIT/vendor/animate.min.css" ]; then
+  say "fetching Animate.css"
+  curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css -o "$KIT/vendor/animate.min.css"
+fi
+if [ ! -s "$KIT/vendor/spinkit.min.css" ]; then
+  say "fetching SpinKit"
+  curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/spinkit/2.0.1/spinkit.min.css -o "$KIT/vendor/spinkit.min.css"
+fi
 
 say "warming up HyperFrames (first run downloads it)"
 npx --yes hyperframes@0.8.34 --version >/dev/null 2>&1 || echo "warning: could not run hyperframes yet; the first render will retry"
