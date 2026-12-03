@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="vendor/spinkit.min.css">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0b0f19;--fg:#f8fafc;--mute:#cbd5e1;--card:rgba(255,255,255,.06);--accent:#dc2626;--sk-color:#dc2626;--sk-size:24px}
+html,body{width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+#root{position:relative;width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;padding:8% 8% 120px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.tag-row{display:flex;align-items:center;gap:14px;opacity:0}
+.tag{padding:8px 18px;background:var(--accent);color:#fff;font:700 22px 'Inter';letter-spacing:.12em;text-transform:uppercase;border-radius:6px}
+h1{font:700 66px/1.06 'Inter Tight';letter-spacing:-.025em;opacity:0}
+.points{display:flex;flex-direction:column;gap:16px}
+.pt{display:flex;gap:16px;align-items:flex-start;padding:20px 24px;border-left:5px solid var(--accent);background:var(--card);border-radius:0 12px 12px 0;font:500 28px/1.38 'Inter';color:var(--mute);opacity:0}
+.ticker-bar{position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--accent);display:flex;align-items:center;overflow:hidden;padding:0 36px}
+.ticker-txt{white-space:nowrap;font:700 24px 'Inter';letter-spacing:.08em;color:#fff}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="__WIDTH__" data-height="__HEIGHT__">
+  <div class="tag-row" id="tagRow"><div class="sk-pulse" aria-hidden="true"></div><div class="tag" id="tag"></div></div>
+  <h1 id="headline"></h1>
+  <div class="points" id="points"></div>
+  <div class="ticker-bar"><div class="ticker-txt" id="ticker"></div></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function(){
+  const SPEC = __SPEC__;
+  if (SPEC.accent) {
+    document.documentElement.style.setProperty('--accent', SPEC.accent);
+    document.documentElement.style.setProperty('--sk-color', SPEC.accent);
+  }
+  document.getElementById('tag').textContent = SPEC.tag || 'BREAKING NEWS';
+  document.getElementById('headline').textContent = SPEC.headline || '';
+  const tick = SPEC.ticker || 'LIVE UPDATE';
+  document.getElementById('ticker').textContent = `${tick}   •   ${tick}   •   ${tick}`;
+  const box = document.getElementById('points');
+  (SPEC.points || []).slice(0, 4).forEach((p) => {
+    const el = document.createElement('div');
+    el.className = 'pt';
+    el.textContent = p;
+    box.appendChild(el);
+  });
+  const dur = parseFloat(document.getElementById('root').dataset.duration) || 6.0;
+  const tl = window.gsap.timeline({ paused: true });
+  tl.fromTo('#tagRow', { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, 0.05)
+    .fromTo('#headline', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' }, 0.2)
+    .fromTo('.pt', { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, stagger: 0.35, ease: 'power3.out' }, 0.65)
+    .fromTo('#ticker', { x: 100 }, { x: -500, duration: dur, ease: 'none' }, 0);
+  tl.set({}, {}, __DURATION__);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1419;--card:#161e27;--fg:#f8fafc;--mute:#8b98a5;--border:#2f3b48;--accent:#1d9bf0}
+.light{--bg:#f1f5f9;--card:#ffffff;--fg:#0f172a;--mute:#64748b;--border:#e2e8f0}
+html,body{width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+#root{position:relative;width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8%}
+.card{width:100%;max-width:1180px;background:var(--card);border:2px solid var(--border);border-radius:32px;padding:48px;display:flex;flex-direction:column;gap:28px;box-shadow:0 30px 70px rgba(0,0,0,.35);opacity:0}
+.head{display:flex;align-items:center;gap:20px}
+.avatar{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6366f1);display:flex;align-items:center;justify-content:center;font:700 34px 'Inter Tight';color:#fff}
+.author{font:700 32px 'Inter Tight'}
+.handle{font:500 24px 'Inter';color:var(--mute)}
+.quote{font:500 42px/1.38 'Inter';letter-spacing:-.015em}
+.hl{background:rgba(29,155,240,.22);color:var(--accent);padding:2px 8px;border-radius:8px}
+.foot{font:500 22px 'Inter';color:var(--mute);padding-top:18px;border-top:1px solid var(--border)}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="__WIDTH__" data-height="__HEIGHT__">
+  <div class="card" id="card">
+    <div class="head">
+      <div class="avatar" id="avatar"></div>
+      <div><div class="author" id="author"></div><div class="handle" id="handle"></div></div>
+    </div>
+    <div class="quote" id="quote"></div>
+    <div class="foot" id="footer"></div>
+  </div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function(){
+  const SPEC = __SPEC__;
+  if (SPEC.dark === false) document.documentElement.classList.add('light');
+  if (SPEC.accent) document.documentElement.style.setProperty('--accent', SPEC.accent);
+  const author = SPEC.author || 'Creator';
+  document.getElementById('avatar').textContent = author.trim().charAt(0).toUpperCase();
+  document.getElementById('author').textContent = author;
+  document.getElementById('handle').textContent = SPEC.handle || '@creator';
+  document.getElementById('footer').textContent = SPEC.footer || '';
+
+  const qEl = document.getElementById('quote');
+  const q = SPEC.quote || '';
+  const hl = (SPEC.highlight || '').trim();
+  if (hl && q.includes(hl)) {
+    const idx = q.indexOf(hl);
+    qEl.appendChild(document.createTextNode(q.slice(0, idx)));
+    const sp = document.createElement('span');
+    sp.className = 'hl'; sp.textContent = hl;
+    qEl.appendChild(sp);
+    qEl.appendChild(document.createTextNode(q.slice(idx + hl.length)));
+  } else {
+    qEl.textContent = q;
+  }
+
+  const tl = window.gsap.timeline({ paused: true });
+  tl.fromTo('#card', { y: 40, scale: 0.94, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.4)' }, 0.1)
+    .fromTo('#quote', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0.45);
+  tl.set({}, {}, __DURATION__);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body></html>

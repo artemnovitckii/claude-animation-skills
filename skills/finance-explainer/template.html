@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#061214;--fg:#f1f5f9;--mute:#94a3b8;--track:rgba(255,255,255,.08);--accent:#10b981}
+.light{--bg:#f8fafc;--fg:#0f172a;--mute:#64748b;--track:#e2e8f0}
+html,body{width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+#root{position:relative;width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;padding:9%;display:flex;flex-direction:column;justify-content:center;gap:30px}
+h1{font:700 68px/1.06 'Inter Tight';letter-spacing:-.03em;opacity:0}
+.sub{font:500 28px/1.4 'Inter';color:var(--mute);opacity:0}
+.bars{display:flex;flex-direction:column;gap:24px;margin-top:8px}
+.row{display:flex;flex-direction:column;gap:10px;opacity:0}
+.meta{display:flex;justify-content:space-between;align-items:baseline;font:600 28px 'Inter'}
+.val{font:700 34px 'Inter Tight';color:var(--accent);font-variant-numeric:tabular-nums}
+.track{width:100%;height:30px;border-radius:999px;background:var(--track);overflow:hidden}
+.fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#34d399)}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="__WIDTH__" data-height="__HEIGHT__">
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="bars" id="bars"></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/anime.min.js"></script>
+<script>
+(function(){
+  const SPEC = __SPEC__;
+  if (SPEC.dark === false) document.documentElement.classList.add('light');
+  if (SPEC.accent) document.documentElement.style.setProperty('--accent', SPEC.accent);
+  document.getElementById('title').textContent = SPEC.title || '';
+  const sub = document.getElementById('sub');
+  if (SPEC.subtitle) sub.textContent = SPEC.subtitle; else sub.style.display = 'none';
+
+  const bars = (SPEC.bars || []).slice(0, 5);
+  const vmax = Math.max(...bars.map(b => Number(b.value) || 0), 1);
+  const box = document.getElementById('bars');
+  bars.forEach((b, i) => {
+    const pct = Math.max(4, Math.min(100, (Number(b.value) / vmax) * 100));
+    const el = document.createElement('div');
+    el.className = 'row';
+    el.innerHTML = `<div class="meta"><span></span><span class="val"></span></div><div class="track"><div class="fill" data-pct="${pct.toFixed(1)}"></div></div>`;
+    el.querySelector('.meta span:first-child').textContent = b.label || '';
+    el.querySelector('.val').textContent = b.display != null ? String(b.display) : String(b.value);
+    box.appendChild(el);
+  });
+
+  const tl = window.gsap.timeline({ paused: true });
+  tl.fromTo('#title', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' }, 0.05);
+  if (SPEC.subtitle) tl.fromTo('#sub', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, 0.2);
+
+  const atl = window.anime.timeline({ autoplay: false });
+  atl.add({
+    targets: '.row',
+    opacity: [0, 1],
+    translateX: [-30, 0],
+    duration: 500,
+    delay: window.anime.stagger(200, { start: 350 }),
+    easing: 'easeOutCubic',
+  }).add({
+    targets: '.fill',
+    width: (el) => el.dataset.pct + '%',
+    duration: 1100,
+    delay: window.anime.stagger(180),
+    easing: 'easeOutExpo',
+  }, '-=300');
+
+  const driver = { t: 0 };
+  tl.to(driver, { t: __DURATION__ * 1000, duration: __DURATION__, ease: 'none', onUpdate: () => atl.seek(driver.t) }, 0);
+  tl.set({}, {}, __DURATION__);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body></html>

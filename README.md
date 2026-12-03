@@ -15,6 +15,25 @@ Skills for Claude Code that make animations for reels, with no footage needed. Y
 
 See them moving: **[novitckii.com/resources/animation-skills](https://novitckii.com/resources/animation-skills/)**
 
+### Interactive Wizard & HyperFrames Motion Styles (new)
+
+| Skill | What it makes | Try it with |
+|---|---|---|
+| `/video-studio` | **Interactive Video Wizard.** Reads your prompt or PDF brochure, recommends the best animation styles, asks for **Style**, **Aspect Ratio** (`9:16`, `16:9`, `1:1`), **Video Type** (`Presentasi`, `Penjelasan`, `Berita`, `Cerita`, `Peringatan`, `Nasehat`, `Custom`), and **Gemini Voice Over**, then renders. | `Buatkan video penjelasan dari brosur produk.pdf` |
+| `/product-launch` | **Product Showcase.** Hero title, SpinKit pulse badge, Animate.css/GSAP feature cards, and CTA. | `Launch our AI camera with 3 key features` |
+| `/collage-explainer` | **Editorial Card Collage.** Paper-cut cards animated with Anime.js staggers and GSAP. | `Ringkasan berita teknologi minggu ini` |
+| `/finance-explainer` | **KPI & Comparison Bars.** Animated progress bars and numbers with Anime.js + GSAP. | `Before vs After ROI comparison` |
+| `/science-explainer` | **Step-by-Step Process.** Technical grid, SpinKit wave indicator, and staggered steps. | `Cara kerja sistem filter air 3 tahap` |
+| `/kinetic-typography` | **Rhythmic Kinetic Text.** Bold punchy typography reveals for hooks, warnings, quotes, or advice. | `Berhenti menunda. Mulai sekarang.` |
+| `/news-breakdown` | **Broadcast News Breakdown.** Breaking tag, bold headline, fact cards, and scrolling lower-third ticker. | `Update regulasi terbaru hari ini` |
+| `/cinematic-trailer` | **Cinematic / Sci-Fi Trailer.** Letterbox bars, glowing light flare, and dramatic title reveal. | `Teaser peluncuran produk baru` |
+| `/social-card` | **Viral Social / Quote Card.** Author avatar, handle, and highlighted statement card. | `Satu kebiasaan kecil yang mengubah karier` |
+| `/saas-demo` | **SaaS / App UI Showcase.** Modern dark UI panel, key metric box, action list, and cursor click. | `Demo aplikasi kasir otomatis` |
+| `/slide-deck` | **Branded Multi-Slide Deck.** Smooth slide transitions, bullet points, counter, and progress bar. | `Presentasi pitch deck 3 slide` |
+| `/article-short` | **Article / URL Summary.** Top progress bar, opening hook, big stat card, and takeaway. | `Ringkasan artikel riset AI terbaru` |
+
+All quick skills and engines support **`9:16`** (`1080x1920`), **`16:9`** (`1920x1080`), and **`1:1`** (`1080x1080`) via `"aspect_ratio"` in `spec.json` or `--ratio`.
+
 ### 5 animation styles (new)
 
 ![The five styles, one frame each: low-poly, minecraft, zach-3d-films, kurzgesagt, dan-koe](docs/five-styles.jpg)
@@ -41,7 +60,9 @@ cd ~/claude-animation-skills && ./install.sh
 
 `install.sh` links every skill into `~/.claude/skills/` (so they show up as `/graph`, `/map-route` and so on) and runs the one-time setup. The setup installs three.js and Playwright into `kit/node_modules`, fetches GSAP and warms up HyperFrames.
 
-`/stick-figure` and `/zach-d-films` also need a free voice and word timings. They run on your computer, with no API key, and need about 1 GB of models, downloaded once:
+`/stick-figure` and `/zach-d-films` also need a voice and word timings. You have two options:
+- **Gemini TTS & Alignment (Indonesian & English, no 1 GB download):** Uses `gemini-3.8-flash-tts` with automatic fallback to `gemini-2.5-flash-preview-tts` (plus Gemini word-timing alignment for Indonesian & English), interactive voice persona & style menus, and comma-separated multi-key round-robin via `GEMINI_API_KEY=key1,key2,key3`. Works across **all engines** (including optional `"voiceover"` in every quick skill's `spec.json`).
+- **Local free voice (English only):** Runs on your computer with Kokoro + Parakeet (~1 GB of models, downloaded once):
 
 ```bash
 ./install.sh --voice
@@ -85,8 +106,12 @@ skills/<name>/build.py          spec.json -> template.html -> HyperFrames -> mp4
 skills/<name>/template.html     the animation (GSAP, or three.js for the 3D ones)
 skills/stick-figure/engine/     canvas engine, voice + timing tools, make.sh, and the pirate reel as the template
 skills/zach-d-films/engine/     three.js engine (people, props, effects, renderer) and the armour short as the example
-kit/anim.py                     shared: fill a template, render, snapshots, contact sheet
-kit/words.py                    word timings for a voiceover (Parakeet, on your computer)
+kit/anim.py                     shared: fill a template, render, optional Gemini VO mux, optional KAIS Bot overlay, snapshots, contact sheet
+kit/checkpoint.py               shared: auto-checkpoint (CHECKPOINT-<slug>.md) for resuming projects across Claude Free chats/accounts
+kit/kais_bot.js                 shared: KAIS Bot SVG presenter (bottom-right default, jet flames & smoke when moving, VO lip-sync, dynamic expressions)
+kit/gemini_keys.py              shared: Gemini API key prompt + step-by-step guide + multi-key round-robin & fallback
+kit/tts_gemini.py               shared: Gemini TTS (gemini-3.8-flash-tts -> gemini-2.5-flash-preview-tts, ID & EN, persona & style menu)
+kit/words.py                    word timings for a voiceover (Gemini API for ID/EN, or local Parakeet for EN)
 kit/setup.sh                    one-time setup
 ```
 
@@ -95,7 +120,7 @@ To add a quick skill, copy a folder like `skills/graph`, change `template.html` 
 ## Credits
 
 - [HyperFrames](https://github.com/heygen-com/hyperframes) by HeyGen renders the quick skills.
-- [three.js](https://threejs.org) draws the 3D, [GSAP](https://gsap.com) drives the 2D animation and [Playwright](https://playwright.dev) runs the engines' headless Chrome. They are installed at setup, not included here.
+- [three.js](https://threejs.org) draws the 3D, [GSAP](https://gsap.com) & [Anime.js](https://animejs.com) drive the 2D animation, [Animate.css](https://animate.style) & [SpinKit](https://tobiasahlin.com/spinkit/) provide CSS motion/indicator presets, and [Playwright](https://playwright.dev) runs the engines' headless Chrome. They are installed/fetched at setup, not included here.
 - The free voice is [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) and the word timings come from NVIDIA's Parakeet through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). The models are downloaded at setup, not included here.
 - The fonts are Inter, Inter Tight, Poppins, JetBrains Mono, Montserrat and Lora, all under the SIL Open Font License.
 - `/zach-d-films` is named after the style of short it makes. It isn't affiliated with Zack D. Films.

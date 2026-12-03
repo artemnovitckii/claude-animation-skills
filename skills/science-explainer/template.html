@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="vendor/spinkit.min.css">
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#07101f;--fg:#f8fafc;--mute:#94a3b8;--card:rgba(15,23,42,.85);--border:rgba(56,189,248,.25);--accent:#06b6d4;--sk-color:#06b6d4;--sk-size:32px}
+html,body{width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Inter',sans-serif}
+#root{position:relative;width:__WIDTH__px;height:__HEIGHT__px;overflow:hidden;padding:9%;display:flex;flex-direction:column;justify-content:center;gap:30px;background-image:linear-gradient(rgba(6,182,212,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.06) 1px,transparent 1px);background-size:48px 48px}
+.head{display:flex;align-items:center;gap:20px;opacity:0}
+h1{font:700 66px/1.08 'Inter Tight';letter-spacing:-.03em}
+.steps{display:flex;flex-direction:column;gap:22px}
+.landscape .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.step{position:relative;padding:24px 26px;border-radius:18px;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px;opacity:0}
+.snum{font:700 20px 'Inter';letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.sname{font:700 32px/1.15 'Inter Tight'}
+.sdet{font:500 24px/1.4 'Inter';color:var(--mute)}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="__WIDTH__" data-height="__HEIGHT__">
+  <div class="head" id="head">
+    <div class="sk-wave" aria-hidden="true"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="steps" id="steps"></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/anime.min.js"></script>
+<script>
+(function(){
+  const SPEC = __SPEC__;
+  const W = __WIDTH__, H = __HEIGHT__;
+  const root = document.getElementById('root');
+  if (W > H) root.classList.add('landscape');
+  if (SPEC.accent) {
+    document.documentElement.style.setProperty('--accent', SPEC.accent);
+    document.documentElement.style.setProperty('--sk-color', SPEC.accent);
+  }
+  document.getElementById('title').textContent = SPEC.title || '';
+  const box = document.getElementById('steps');
+  (SPEC.steps || []).slice(0, 4).forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'step';
+    el.innerHTML = `<div class="snum">STEP 0${i + 1}</div><div class="sname"></div><div class="sdet"></div>`;
+    el.querySelector('.sname').textContent = s.name || '';
+    el.querySelector('.sdet').textContent = s.detail || '';
+    box.appendChild(el);
+  });
+
+  const tl = window.gsap.timeline({ paused: true });
+  tl.fromTo('#head', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' }, 0.05);
+
+  const atl = window.anime.timeline({ autoplay: false });
+  atl.add({
+    targets: '.step',
+    opacity: [0, 1],
+    translateY: [35, 0],
+    scale: [0.96, 1],
+    duration: 600,
+    delay: window.anime.stagger(420, { start: 450 }),
+    easing: 'easeOutExpo',
+  });
+  const driver = { t: 0 };
+  tl.to(driver, { t: __DURATION__ * 1000, duration: __DURATION__, ease: 'none', onUpdate: () => atl.seek(driver.t) }, 0);
+  tl.set({}, {}, __DURATION__);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body></html>

@@ -9,8 +9,11 @@ From the command line:
     python3 kit/anim.py still <video.mp4> <t> <out.jpg>     # one frame
 """
 import json
+import math
 import os
+import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -18,7 +21,19 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent
 HYPERFRAMES = 'hyperframes@0.8.34'
 W, H, FPS = 1080, 1920, 30
+RATIOS = {
+    '9:16': (1080, 1920),
+    '16:9': (1920, 1080),
+    '1:1': (1080, 1080),
+}
 SAFE_TOP, SAFE_BOTTOM, SAFE_SIDE = 220, 1500, 100      # Instagram covers the top ~220 px and the bottom ~420 px
+
+
+def resolve_ratio(ratio):
+    r = str(ratio or '9:16').strip()
+    if r not in RATIOS:
+        sys.exit(f'unsupported aspect ratio "{r}". Choose from: {", ".join(RATIOS)}')
+    return r, RATIOS[r]
 
 
 def run(cmd, **kw):
@@ -50,31 +65,171 @@ def check_setup(three):
 
 
 def load_spec(path, defaults):
-    spec = json.loads(Path(path).read_text())
+    spec = json.loads(Path(path).read_text(encoding='utf-8'))
     for k, v in defaults.items():
         spec.setdefault(k, v)
-    unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template'})
+    unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template', 'voiceover', 'aspect_ratio', 'ratio', 'kais_bot'})
     if unknown:
         print(f'note: ignoring unknown spec fields: {", ".join(unknown)}')
     return spec
 
 
-def prepare(template, spec, dur, work, three=False):
-    """writes the render folder: index.html with the spec filled in, fonts, GSAP and (if needed) three.js"""
+def extract_audio_envelope(audio_path, fps=30):
+    """Extract normalized [0..1] RMS amplitude envelope at `fps` using ffmpeg + stdlib."""
+    sr = 16000
+    raw = subprocess.run(
+        ['ffmpeg', '-v', 'error', '-i', str(audio_path), '-f', 's16le', '-ac', '1', '-ar', str(sr), '-'],
+        capture_output=True, check=True,
+    ).stdout
+    n_samples = len(raw) // 2
+    if n_samples == 0:
+        return []
+    samples = struct.unpack(f'<{n_samples}h', raw)
+    step = max(1, int(sr / fps))
+    rms = []
+    for i in range(0, n_samples, step):
+        chunk = samples[i:i + step]
+        if not chunk:
+            break
+        val = math.sqrt(sum(x * x for x in chunk) / len(chunk)) / 32768.0
+        rms.append(val)
+    peak = max(rms) if rms else 1.0
+    if peak < 1e-4:
+        return [0.0] * len(rms)
+    # Slight nonlinear boost so conversational speech produces lively mouth movement
+    return [round(min(1.0, (v / peak) ** 0.72), 3) for v in rms]
+
+
+def auto_kais_cues(text, dur):
+    """Infer dynamic KAIS Bot expressions & gestures from script sentences (default: happy/ceria)."""
+    if not text or not str(text).strip():
+        return [
+            {'t': 0.0, 'expression': 'happy', 'gesture': 'wave', 'head': 'nod'},
+            {'t': min(1.2, dur * 0.25), 'expression': 'happy', 'gesture': 'talk', 'head': 'idle'},
+        ]
+    parts = [s.strip() for s in re.split(r'(?<=[.!?])\s+', str(text).strip()) if s.strip()]
+    if not parts:
+        parts = [str(text).strip()]
+    weights = [max(1, len(p.split())) for p in parts]
+    total_w = sum(weights)
+    cues = []
+    t = 0.0
+    for idx, (sent, w) in enumerate(zip(parts, weights)):
+        low = sent.lower()
+        if any(k in low for k in ('bahaya', 'peringatan', 'waspada', 'hati-hati', 'jangan', 'risiko', 'warning', 'danger', 'critical', 'serius')):
+            expr, gest, head = 'serious', 'point-left', 'idle'
+        elif any(k in low for k in ('haha', 'hehe', 'lucu', 'kocak', 'funny', 'joke')):
+            expr, gest, head = 'laughing', 'talk', 'nod'
+        elif '?' in sent or any(k in low for k in ('kenapa', 'mengapa', 'kok bisa', 'bingung', 'tau gak', 'why', 'how')):
+            expr, gest, head = ('confused' if 'bingung' in low else 'surprised'), 'point-up', 'tilt'
+        elif '!' in sent or any(k in low for k in ('hebat', 'keren', 'luar biasa', 'gratis', 'diskon', 'cepat', 'amazing', 'wow', 'terbaik')):
+            expr, gest, head = 'enthusiastic', ('wave' if idx == 0 else 'talk'), 'nod'
+        else:
+            expr = 'happy'
+            gest = 'wave' if idx == 0 else ('point' if idx % 2 == 1 else 'talk')
+            head = 'nod' if idx == 0 else 'idle'
+        cues.append({'t': round(t, 3), 'expression': expr, 'gesture': gest, 'head': head})
+        t += dur * (w / total_w)
+    return cues
+
+
+def build_kais_config(kais_cfg, w, h, dur, vo_path=None, vo_text=None):
+    """Normalize spec['kais_bot'] into full runtime config for kit/kais_bot.js."""
+    if not kais_cfg:
+        return None
+    cfg = {} if kais_cfg is True else dict(kais_cfg)
+    if cfg.get('enabled') is False:
+        return None
+    out = {
+        'canvasWidth': w,
+        'canvasHeight': h,
+        'position': cfg.get('position', 'bottom-right'),
+        'scale': float(cfg.get('scale', 0.30)),
+        'default_expression': cfg.get('default_expression', 'happy'),
+        'moves': cfg.get('moves', []),
+        'cues': cfg.get('cues') or auto_kais_cues(vo_text, dur),
+        'sampleFps': FPS,
+    }
+    if vo_path and Path(vo_path).exists():
+        out['amplitudes'] = extract_audio_envelope(vo_path, fps=FPS)
+    return out
+
+
+def inject_kais_bot(work, kais_config, dur):
+    """Copy kit/kais_bot.js into work/vendor and inject KAIS Bot overlay into index.html."""
+    src = KIT / 'kais_bot.js'
+    if not src.exists():
+        return
+    link(src, work / 'vendor' / 'kais_bot.js')
+    idx = work / 'index.html'
+    html = idx.read_text(encoding='utf-8')
+    cfg_json = json.dumps(kais_config, ensure_ascii=False).replace('</', '<\\/')
+    snippet = (
+        '\n<script src="vendor/kais_bot.js"></script>\n'
+        '<script>\n'
+        '(function(){\n'
+        f'  const cfg = {cfg_json};\n'
+        '  const host = document.getElementById("root") || document.body;\n'
+        '  const bot = window.KAISBot.mount(host, cfg);\n'
+        '  const tl = window.__timelines && window.__timelines["main"];\n'
+        '  if (tl && window.gsap) {\n'
+        '    const drv = { t: 0 };\n'
+        f'    tl.to(drv, {{ t: {dur:.3f}, duration: {dur:.3f}, ease: "none", onUpdate: () => bot.renderAt(drv.t) }}, 0);\n'
+        '  }\n'
+        '})();\n'
+        '</script>\n'
+    )
+    if '</body>' in html:
+        html = html.replace('</body>', snippet + '</body>', 1)
+    else:
+        html += snippet
+    idx.write_text(html, encoding='utf-8')
+
+
+def prepare(template, spec, dur, work, three=False, ratio='9:16', kais_config=None):
+    """writes the render folder: index.html with the spec filled in, fonts, GSAP, Anime.js, Animate.css, SpinKit and (if needed) three.js"""
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    html = Path(template).read_text()
+    _, (w, h) = resolve_ratio(ratio)
+    html = Path(template).read_text(encoding='utf-8')
+    supports_ratio = ('__WIDTH__' in html and '__HEIGHT__' in html)
     data = json.dumps(spec, ensure_ascii=False).replace('</', '<\\/')
-    (work / 'index.html').write_text(html.replace('__SPEC__', data).replace('__DURATION__', f'{dur:.3f}'))
+    filled = (
+        html.replace('__SPEC__', data)
+        .replace('__DURATION__', f'{dur:.3f}')
+        .replace('__WIDTH__', str(w))
+        .replace('__HEIGHT__', str(h))
+        .replace('__RATIO__', ratio)
+    )
+    (work / 'index.html').write_text(filled, encoding='utf-8')
     for f in (KIT / 'fonts').glob('*.woff2'):
         link(f, work / 'fonts' / f.name)
-    link(KIT / 'vendor' / 'gsap.min.js', work / 'vendor' / 'gsap.min.js')
+    for asset in ('gsap.min.js', 'anime.min.js', 'animate.min.css', 'spinkit.min.css'):
+        src = KIT / 'vendor' / asset
+        if src.exists():
+            link(src, work / 'vendor' / asset)
     if three:
         t = KIT / 'node_modules' / 'three'
         link(t / 'build' / 'three.module.js', work / 'vendor' / 'three' / 'three.module.js')
         for rel in ['environments/RoomEnvironment.js']:
             link(t / 'examples' / 'jsm' / rel, work / 'vendor' / 'three' / 'addons' / rel)
+    if kais_config:
+        inject_kais_bot(work, kais_config, dur)
+    return supports_ratio
+
+
+def reframe_video(video, w, h):
+    """Adapt a legacy 9:16 video to 16:9 or 1:1 with blurred background + centered sharp foreground."""
+    tmp = Path(video).with_suffix('.reframe.mp4')
+    vf = (
+        f'split=2[bg][fg];'
+        f'[bg]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=24:6[bgb];'
+        f'[fg]scale={w}:{h}:force_original_aspect_ratio=decrease[fgs];'
+        f'[bgb][fgs]overlay=(W-w)/2:(H-h)/2,setsar=1'
+    )
+    run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vf', vf, '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'copy', tmp])
+    shutil.move(str(tmp), str(video))
 
 
 def hyperframes(*args):
@@ -104,34 +259,102 @@ def snapshots(work, times, out_dir):
     print(f'wrote {len(shots)} snapshots to {out_dir}')
 
 
-def sheet(video, out, n=6):
-    """contact sheet of a finished video; the red frame is the part Instagram leaves uncovered"""
-    tw, th = 270, 480
-    k = tw / W
-    draw = (f'drawbox=x={SAFE_SIDE * k:.0f}:y={SAFE_TOP * k:.0f}:w={(W - 2 * SAFE_SIDE) * k:.0f}:'
-            f'h={(SAFE_BOTTOM - SAFE_TOP) * k:.0f}:color=red@0.8:t=2')
-    rate = n / duration(video)
-    run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vf', f'fps={rate:.5f},scale={tw}:{th},{draw},tile={n}x1',
-         '-frames:v', '1', out])
+def sheet(video, out, n=6, ratio='9:16'):
+    """contact sheet of a finished video; draws Instagram safe area for 9:16"""
+    _, (w, h) = resolve_ratio(ratio)
+    th = 480 if h >= w else 270
+    tw = int(round(th * (w / h)))
+    tw += tw % 2
+    th += th % 2
+    vf_parts = [f'fps={n / duration(video):.5f}', f'scale={tw}:{th}']
+    if ratio == '9:16':
+        k = tw / W
+        vf_parts.append(
+            f'drawbox=x={SAFE_SIDE * k:.0f}:y={SAFE_TOP * k:.0f}:w={(W - 2 * SAFE_SIDE) * k:.0f}:'
+            f'h={(SAFE_BOTTOM - SAFE_TOP) * k:.0f}:color=red@0.8:t=2'
+        )
+    vf_parts.append(f'tile={n}x1')
+    run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vf', ','.join(vf_parts), '-frames:v', '1', out])
 
 
 def still(video, t, out):
     run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', video, '-frames:v', '1', out])
 
 
+def prepare_voiceover(vo_cfg, spec_dir, work):
+    """Generate or resolve an optional voiceover WAV for any quick skill.
+
+    vo_cfg can be:
+      - a string (spoken text -> generated via kit/tts_gemini.py)
+      - a dict: {"text": "...", "persona": "...", "style": "...", "voice": "...", "lang": "auto|id|en"}
+                or {"file": "path/to/audio.mp3"}
+    """
+    if not vo_cfg:
+        return None
+    if isinstance(vo_cfg, str):
+        p = Path(vo_cfg)
+        if p.exists() and p.is_file():
+            return p.resolve()
+        rel = spec_dir / vo_cfg
+        if rel.exists() and rel.is_file():
+            return rel.resolve()
+        vo_cfg = {'text': vo_cfg}
+
+    if isinstance(vo_cfg, dict) and vo_cfg.get('file'):
+        p = Path(vo_cfg['file'])
+        return p.resolve() if p.is_absolute() else (spec_dir / p).resolve()
+
+    if isinstance(vo_cfg, dict) and vo_cfg.get('text'):
+        if str(KIT) not in sys.path:
+            sys.path.insert(0, str(KIT))
+        import tts_gemini
+        vo_out = work.parent / f'{work.name}.vo.wav'
+        vo_out.parent.mkdir(parents=True, exist_ok=True)
+        return tts_gemini.synthesize(
+            text=str(vo_cfg['text']),
+            out_path=vo_out,
+            persona=vo_cfg.get('persona'),
+            style=vo_cfg.get('style'),
+            voice_override=vo_cfg.get('voice'),
+            lang=vo_cfg.get('lang', 'auto'),
+            interactive=bool(vo_cfg.get('interactive', sys.stdin.isatty())),
+        )
+    return None
+
+
+def mux_audio(video, audio, out):
+    """Mux voiceover audio onto rendered silent video with loudness normalization."""
+    tmp = Path(out).with_suffix('.mux.mp4')
+    run([
+        'ffmpeg', '-v', 'error', '-y',
+        '-i', video, '-i', audio,
+        '-map', '0:v:0', '-map', '1:a:0',
+        '-c:v', 'copy',
+        '-af', 'apad,loudnorm=I=-14:TP=-1.5:LRA=9',
+        '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+        '-shortest', '-movflags', '+faststart',
+        tmp,
+    ])
+    shutil.move(str(tmp), str(out))
+
+
 def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None):
-    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2]  ->  <spec>.mp4 + <spec>.sheet.jpg"""
+    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2] [--vo <text|file>] [--ratio 9:16|16:9|1:1] [--kais-bot]"""
     args = sys.argv[1:]
     if not args or args[0] in ('-h', '--help'):
-        sys.exit(f'usage: {Path(sys.argv[0]).name} <spec.json> [--snap 1.5,3.2]')
+        sys.exit(f'usage: {Path(sys.argv[0]).name} <spec.json> [--snap 1.5,3.2] [--vo <text|audio-file>] [--ratio 9:16|16:9|1:1] [--kais-bot]')
     spec_path = Path(args[0]).resolve()
     snap = None
     if '--snap' in args:
         snap = [float(x) for x in args[args.index('--snap') + 1].split(',')]
+    vo_cli = args[args.index('--vo') + 1] if '--vo' in args else None
+    ratio_cli = args[args.index('--ratio') + 1] if '--ratio' in args else None
+    kais_cli = '--kais-bot' in args
     check_setup(three)
     spec = load_spec(spec_path, defaults)
     if check:
         check(spec)
+    ratio, (w, h) = resolve_ratio(ratio_cli or spec.get('aspect_ratio') or spec.get('ratio') or '9:16')
     dur = duration(spec) + float(spec.get('hold', 0))
     out = Path(spec['out']) if spec.get('out') else spec_path.with_suffix('.mp4')
     if not out.is_absolute():
@@ -139,14 +362,31 @@ def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None
     if spec.get('template'):                      # a customised copy of the skill's template, next to the spec
         template = (spec_path.parent / spec['template']).resolve()
     work = spec_path.parent / '.work' / out.stem
-    prepare(template, spec, dur, work, three)
+    vo_cfg = vo_cli if vo_cli is not None else spec.get('voiceover')
+    vo_text = vo_cfg.get('text') if isinstance(vo_cfg, dict) else (vo_cfg if isinstance(vo_cfg, str) and not Path(vo_cfg).exists() else None)
+    vo_path = None
+    if not snap:
+        vo_path = prepare_voiceover(vo_cfg, spec_path.parent, work)
+        if vo_path:
+            vo_dur = duration(vo_path)
+            if vo_dur + 0.3 > dur:
+                dur = vo_dur + 0.3
+    kais_raw = spec.get('kais_bot')
+    if kais_cli and not kais_raw:
+        kais_raw = True
+    kais_config = build_kais_config(kais_raw, w, h, dur, vo_path=vo_path, vo_text=vo_text)
+    supports_ratio = prepare(template, spec, dur, work, three, ratio=ratio, kais_config=kais_config)
     if snap:
         snapshots(work, snap, out.with_suffix('.snaps'))
         return
     render(work, out)
+    if not supports_ratio and ratio != '9:16':
+        reframe_video(out, w, h)
+    if vo_path:
+        mux_audio(out, vo_path, out)
     sh = out.with_suffix('.sheet.jpg')
-    sheet(out, sh)
-    print(f'done: {out}\nsheet: {sh}')
+    sheet(out, sh, ratio=ratio)
+    print(f'done: {out} ({ratio}, {w}x{h})\nsheet: {sh}')
 
 
 def main():
