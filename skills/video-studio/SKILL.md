@@ -26,9 +26,21 @@ Jika user mengunggah file `CHECKPOINT-<slug>.md` atau mengetik **"lanjutkan proy
 
 Always follow these steps interactively before rendering:
 
-## Step 0 — Read & Analyze Material
-- If the user uploaded a PDF, brochure, or document, read and extract the core points (product name, problem, solution, features/data, target audience, CTA).
-- Summarize briefly what the video will be about.
+## Step 0 — Read & Analyze Source Material / Reference
+User dapat memberikan sumber berupa:
+- **PDF / Dokumen / Teks / Prompt**
+- **URL Web** (artikel, blog, landing page produk, berita)
+- **URL YouTube**
+- **URL Sosmed Publik** (Instagram Reels, TikTok, Threads, Facebook, X)
+- **Upload / File Video** (`.mp4`, `.mov`, `.webm`, dll.) atau **`report.md`** (hasil `claude-watch-video`) / **`sumber_materi.md`** (hasil `kit/ingest.py`)
+
+Langkah yang wajib dilakukan:
+1. Jika user memberi **URL atau video**, tanyakan dulu:
+   **"Sumber ini mau dijadikan apa? (1) Bahan materi/isi, (2) Referensi gaya/alur video, atau (3) Keduanya?"**
+2. Ekstrak materi/referensi:
+   - Di **Claude Code (lokal)**: jalankan `python3 kit/ingest.py "<url_atau_path_video>" --role <bahan|gaya|keduanya> --out sumber_materi.md` (memakai Gemini multimodal + `yt-dlp` untuk URL sosmed publik). Jika `yt-dlp` gagal karena login wall/private/anti-bot, beritahu user dengan jelas untuk meng-upload file `.mp4`-nya manual atau menempelkan teksnya.
+   - Di **Claude Free (web chat)**: jika user memberi PDF, video pendek, `sumber_materi.md`, atau `report.md` (`claude-watch-video`), baca langsung. Jika user memberi URL sosmed/YouTube yang tidak bisa diakses dari sandbox web, beritahu user cara cepatnya: jalankan `python3 kit/ingest.py "<url>"` (atau `claude-watch-video`) di komputernya lalu upload `sumber_materi.md` ke chat.
+3. Rangkum poin inti (dan analisis gaya bila `--role gaya` atau `keduanya`) sebelum lanjut ke Step 1.
 
 ## Step 1 — Recommend & Ask Animation Style
 Based on the user's material, **recommend 2–3 best-fitting styles with a clear 1-line reason** so the user isn't overwhelmed, AND present the full catalog below so they can pick any style:

@@ -110,6 +110,7 @@ kit/anim.py                     shared: fill a template, render, optional Gemini
 kit/checkpoint.py               shared: auto-checkpoint (CHECKPOINT-<slug>.md) for resuming projects across Claude Free chats/accounts
 kit/kais_bot.js                 shared: KAIS Bot SVG presenter (bottom-right default, jet flames & smoke when moving, VO lip-sync, dynamic expressions)
 kit/gemini_keys.py              shared: Gemini API key prompt + step-by-step guide + multi-key round-robin & fallback
+kit/ingest.py                   shared: ingest Web URL, YouTube, public Social Media (yt-dlp), or Video file into sumber_materi.md
 kit/tts_gemini.py               shared: Gemini TTS (gemini-3.8-flash-tts -> gemini-2.5-flash-preview-tts, ID & EN, persona & style menu)
 kit/words.py                    word timings for a voiceover (Gemini API for ID/EN, or local Parakeet for EN)
 kit/setup.sh                    one-time setup
