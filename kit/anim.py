@@ -40,10 +40,13 @@ def run(cmd, **kw):
     return subprocess.run([str(c) for c in cmd], check=True, **kw)
 
 
-def duration(video):
+def media_duration(video):
     r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(video)],
                        capture_output=True, text=True, check=True)
     return float(r.stdout.strip())
+
+
+duration = media_duration
 
 
 def link(src, dst):
@@ -68,7 +71,7 @@ def load_spec(path, defaults):
     spec = json.loads(Path(path).read_text(encoding='utf-8'))
     for k, v in defaults.items():
         spec.setdefault(k, v)
-    unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template', 'voiceover', 'aspect_ratio', 'ratio', 'kais_bot'})
+    unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template', 'voiceover', 'aspect_ratio', 'ratio', 'kais_bot', 'assets', 'sfx'})
     if unknown:
         print(f'note: ignoring unknown spec fields: {", ".join(unknown)}')
     return spec
@@ -93,11 +96,20 @@ def extract_audio_envelope(audio_path, fps=30):
             break
         val = math.sqrt(sum(x * x for x in chunk) / len(chunk)) / 32768.0
         rms.append(val)
-    peak = max(rms) if rms else 1.0
-    if peak < 1e-4:
+    if not rms:
+        return []
+    sorted_rms = sorted(rms)
+    ref_peak = sorted_rms[min(len(sorted_rms) - 1, int(len(sorted_rms) * 0.95))]
+    if ref_peak < 1e-4:
         return [0.0] * len(rms)
-    # Slight nonlinear boost so conversational speech produces lively mouth movement
-    return [round(min(1.0, (v / peak) ** 0.72), 3) for v in rms]
+    out = []
+    for v in rms:
+        norm = min(1.0, v / ref_peak)
+        if norm < 0.08:
+            out.append(0.0)
+        else:
+            out.append(round(min(1.0, ((norm - 0.08) / 0.92) ** 0.65), 3))
+    return out
 
 
 def auto_kais_cues(text, dur):
@@ -186,7 +198,7 @@ def inject_kais_bot(work, kais_config, dur):
     idx.write_text(html, encoding='utf-8')
 
 
-def prepare(template, spec, dur, work, three=False, ratio='9:16', kais_config=None):
+def prepare(template, spec, dur, work, three=False, ratio='9:16', kais_config=None, spec_dir=None):
     """writes the render folder: index.html with the spec filled in, fonts, GSAP, Anime.js, Animate.css, SpinKit and (if needed) three.js"""
     if work.exists():
         shutil.rmtree(work)
@@ -209,6 +221,11 @@ def prepare(template, spec, dur, work, three=False, ratio='9:16', kais_config=No
         src = KIT / 'vendor' / asset
         if src.exists():
             link(src, work / 'vendor' / asset)
+    if spec_dir and isinstance(spec.get('assets'), list):
+        for rel in spec['assets']:
+            src = Path(spec_dir) / str(rel)
+            if src.exists() and src.is_file():
+                link(src, work / Path(rel).name)
     if three:
         t = KIT / 'node_modules' / 'three'
         link(t / 'build' / 'three.module.js', work / 'vendor' / 'three' / 'three.module.js')
@@ -233,7 +250,96 @@ def reframe_video(video, w, h):
 
 
 def hyperframes(*args):
-    return subprocess.run(['npx', '--yes', HYPERFRAMES, *map(str, args)], capture_output=True, text=True)
+    npx = shutil.which('npx')
+    if not npx:
+        return subprocess.CompletedProcess(['npx'], 1, '', 'npx not found')
+    try:
+        return subprocess.run([npx, '--yes', HYPERFRAMES, *map(str, args)], capture_output=True, text=True)
+    except OSError as e:
+        return subprocess.CompletedProcess([npx], 1, '', str(e))
+
+
+def _find_browser_exe():
+    for p in (
+        r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+        r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+        '/usr/bin/google-chrome',
+        '/usr/bin/chromium',
+    ):
+        if Path(p).exists():
+            return p
+    return None
+
+
+def _read_canvas_size(work):
+    html = (Path(work) / 'index.html').read_text(encoding='utf-8')
+    wm = re.search(r'data-width="(\d+)"', html)
+    hm = re.search(r'data-height="(\d+)"', html)
+    dm = re.search(r'data-duration="([\d.]+)"', html)
+    return (
+        int(wm.group(1)) if wm else W,
+        int(hm.group(1)) if hm else H,
+        float(dm.group(1)) if dm else 4.0,
+    )
+
+
+def _render_with_playwright(work, out):
+    import functools
+    import http.server
+    import socketserver
+    import threading
+    from playwright.sync_api import sync_playwright
+
+    w, h, dur = _read_canvas_size(work)
+    n_frames = max(1, int(round(dur * FPS)))
+
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(work))
+    class QuietServer(socketserver.TCPServer):
+        allow_reuse_address = True
+        def log_message(self, *a): pass
+    handler.log_message = lambda *a: None
+
+    httpd = QuietServer(('127.0.0.1', 0), handler)
+    port = httpd.server_address[1]
+    th = threading.Thread(target=httpd.serve_forever, daemon=True)
+    th.start()
+
+    ff = subprocess.Popen(
+        [
+            'ffmpeg', '-v', 'error', '-y',
+            '-f', 'image2pipe', '-vcodec', 'mjpeg', '-r', str(FPS), '-i', '-',
+            '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+            str(out),
+        ],
+        stdin=subprocess.PIPE,
+    )
+    try:
+        with sync_playwright() as p:
+            exe = _find_browser_exe()
+            launch_kw = {'headless': True}
+            if exe:
+                launch_kw['executable_path'] = exe
+            browser = p.chromium.launch(**launch_kw)
+            page = browser.new_page(viewport={'width': w, 'height': h})
+            page.goto(f'http://127.0.0.1:{port}/index.html', wait_until='networkidle')
+            page.evaluate('() => document.fonts && document.fonts.ready')
+            for i in range(n_frames):
+                t = i / FPS
+                page.evaluate(
+                    '(t) => { const tl = window.__timelines && window.__timelines["main"]; if (tl) tl.time(t); }',
+                    t,
+                )
+                png = page.screenshot(type='jpeg', quality=94)
+                ff.stdin.write(png)
+            browser.close()
+    finally:
+        ff.stdin.close()
+        rc = ff.wait()
+        httpd.shutdown()
+        httpd.server_close()
+        if rc != 0:
+            sys.exit(f'ffmpeg pipe failed with code {rc}')
 
 
 def render(work, out):
@@ -242,9 +348,13 @@ def render(work, out):
         out.unlink()
     print(f'rendering {out.name} ...', flush=True)
     r = hyperframes('render', work, '-o', out, '--fps', FPS, '-q', 'high')
+    if out.exists():
+        print('\n'.join(l.strip() for l in r.stdout.splitlines() if 'rendered in' in l))
+        return
+    print('note: HyperFrames CLI unavailable, using Playwright fallback renderer ...', flush=True)
+    _render_with_playwright(work, out)
     if not out.exists():
         sys.exit(f'render failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
-    print('\n'.join(l.strip() for l in r.stdout.splitlines() if 'rendered in' in l))
 
 
 def snapshots(work, times, out_dir):
@@ -266,7 +376,7 @@ def sheet(video, out, n=6, ratio='9:16'):
     tw = int(round(th * (w / h)))
     tw += tw % 2
     th += th % 2
-    vf_parts = [f'fps={n / duration(video):.5f}', f'scale={tw}:{th}']
+    vf_parts = [f'fps={n / media_duration(video):.5f}', f'scale={tw}:{th}']
     if ratio == '9:16':
         k = tw / W
         vf_parts.append(
@@ -322,19 +432,34 @@ def prepare_voiceover(vo_cfg, spec_dir, work):
     return None
 
 
-def mux_audio(video, audio, out):
-    """Mux voiceover audio onto rendered silent video with loudness normalization."""
+def mux_audio(video, audio, out, sfx_wav=None):
+    """Mux voiceover (and optional SFX/music WAV) onto rendered silent video with loudness normalization."""
     tmp = Path(out).with_suffix('.mux.mp4')
-    run([
-        'ffmpeg', '-v', 'error', '-y',
-        '-i', video, '-i', audio,
-        '-map', '0:v:0', '-map', '1:a:0',
-        '-c:v', 'copy',
-        '-af', 'apad,loudnorm=I=-14:TP=-1.5:LRA=9',
-        '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
-        '-shortest', '-movflags', '+faststart',
-        tmp,
-    ])
+    if sfx_wav and Path(sfx_wav).exists() and audio and Path(audio).exists():
+        run([
+            'ffmpeg', '-v', 'error', '-y',
+            '-i', video, '-i', audio, '-i', sfx_wav,
+            '-filter_complex',
+            '[1:a]aresample=48000,apad[vo];[2:a]aresample=48000[fx];'
+            '[vo][fx]amix=inputs=2:duration=first:weights=1.0 0.75,'
+            'alimiter=limit=0.85:attack=2:release=60,loudnorm=I=-14:TP=-1.5:LRA=9[aout]',
+            '-map', '0:v:0', '-map', '[aout]',
+            '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+            '-shortest', '-movflags', '+faststart',
+            tmp,
+        ])
+    else:
+        src_audio = audio or sfx_wav
+        run([
+            'ffmpeg', '-v', 'error', '-y',
+            '-i', video, '-i', src_audio,
+            '-map', '0:v:0', '-map', '1:a:0',
+            '-c:v', 'copy',
+            '-af', 'apad,loudnorm=I=-14:TP=-1.5:LRA=9',
+            '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+            '-shortest', '-movflags', '+faststart',
+            tmp,
+        ])
     shutil.move(str(tmp), str(out))
 
 
@@ -368,22 +493,31 @@ def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None
     if not snap:
         vo_path = prepare_voiceover(vo_cfg, spec_path.parent, work)
         if vo_path:
-            vo_dur = duration(vo_path)
+            vo_dur = media_duration(vo_path)
             if vo_dur + 0.3 > dur:
                 dur = vo_dur + 0.3
     kais_raw = spec.get('kais_bot')
     if kais_cli and not kais_raw:
         kais_raw = True
     kais_config = build_kais_config(kais_raw, w, h, dur, vo_path=vo_path, vo_text=vo_text)
-    supports_ratio = prepare(template, spec, dur, work, three, ratio=ratio, kais_config=kais_config)
+    supports_ratio = prepare(template, spec, dur, work, three, ratio=ratio, kais_config=kais_config, spec_dir=spec_path.parent)
     if snap:
         snapshots(work, snap, out.with_suffix('.snaps'))
         return
     render(work, out)
     if not supports_ratio and ratio != '9:16':
         reframe_video(out, w, h)
-    if vo_path:
-        mux_audio(out, vo_path, out)
+    sfx_path = None
+    sfx_cfg = spec.get('sfx')
+    if not snap and sfx_cfg:
+        if str(KIT) not in sys.path:
+            sys.path.insert(0, str(KIT))
+        import sfx
+        cues = sfx_cfg if isinstance(sfx_cfg, list) else sfx_cfg.get('cues', [])
+        music = True if isinstance(sfx_cfg, list) else bool(sfx_cfg.get('music', True))
+        sfx_path = sfx.render_sfx_track(dur, cues, work.parent / f'{work.name}.sfx.wav', music=music)
+    if vo_path or sfx_path:
+        mux_audio(out, vo_path, out, sfx_wav=sfx_path)
     sh = out.with_suffix('.sheet.jpg')
     sheet(out, sh, ratio=ratio)
     print(f'done: {out} ({ratio}, {w}x{h})\nsheet: {sh}')

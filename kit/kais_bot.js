@@ -177,9 +177,16 @@
       [baseWidth, baseHeight, round] = MOUTH_SHAPE[viseme];
     } else if (speaking) {
       const amp = clamp(amplitude || 0, 0, 1);
-      baseWidth = 37 + amp * 10;
-      baseHeight = 3 + amp * 33;
-      round = 0;
+      if (amp <= 0.04) {
+        // Silence while audio track is active -> closed smile, not open mouth!
+        baseWidth = smile ? 44 : 29;
+        baseHeight = 3;
+        round = 0;
+      } else {
+        baseWidth = 34 + amp * 16;
+        baseHeight = 4 + amp * 40;
+        round = 0;
+      }
     } else if (expression === 'surprised') {
       [baseWidth, baseHeight, round] = MOUTH_SHAPE.O;
     } else if (expression === 'laughing') {
@@ -443,7 +450,8 @@
       el.style.left = `${px.toFixed(1)}px`;
       el.style.top = `${py.toFixed(1)}px`;
       el.style.transform = `rotate(${tiltDeg.toFixed(2)}deg)`;
-      el.innerHTML = renderBotSVG(uid, pose, activeCue.expression || defaultExpr, viseme, isSpeaking ? amplitude : undefined, mv.thrust, time);
+      const hasAudioTrack = (amps && amps.length > 0) || (visemes && visemes.length > 0);
+      el.innerHTML = renderBotSVG(uid, pose, activeCue.expression || defaultExpr, viseme, hasAudioTrack ? (amplitude || 0) : undefined, mv.thrust, time);
     }
 
     renderAt(0);
