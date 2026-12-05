@@ -1,0 +1,90 @@
+[
+ {
+  "i": 0,
+  "t": 0.6,
+  "dur": 2.95,
+  "end": 3.55,
+  "text": "Imagine looking up tonight... and the Moon is gone.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 1,
+  "t": 4.4,
+  "dur": 2.56,
+  "end": 6.96,
+  "text": "No explosion. No warning. Just gone.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 2,
+  "t": 8.0,
+  "dur": 5.58,
+  "end": 13.58,
+  "text": "The first thing you'd notice? Darkness. Moonlight is gone, and the nights get much darker.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 3,
+  "t": 13.8,
+  "dur": 5.37,
+  "end": 19.17,
+  "text": "Millions of animals that navigate or hunt by moonlight would face a sudden change.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 4,
+  "t": 19.6,
+  "dur": 4.32,
+  "end": 23.92,
+  "text": "But here's where it gets serious. The Moon drives most of Earth's tides.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 5,
+  "t": 24.9,
+  "dur": 5.41,
+  "end": 30.31,
+  "text": "Without its gravity, lunar tides would disappear, leaving the Sun as the main driver.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 6,
+  "t": 30.7,
+  "dur": 4.79,
+  "end": 35.49,
+  "text": "And there's something even bigger. The Moon helps stabilise Earth's tilted axis.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 7,
+  "t": 35.9,
+  "dur": 5.12,
+  "end": 41.02,
+  "text": "Without it, that tilt could swing much more over millions of years, changing the climate.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 8,
+  "t": 41.5,
+  "dur": 4.17,
+  "end": 45.67,
+  "text": "And without the Moon, total solar eclipses would become impossible.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 9,
+  "t": 45.9,
+  "dur": 2.99,
+  "end": 48.89,
+  "text": "That giant shadow crossing the Sun? Gone forever.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 10,
+  "t": 49.5,
+  "dur": 5.57,
+  "end": 55.07,
+  "text": "The Moon isn't just something beautiful in our sky. It's part of what makes Earth the planet we know.",
+  "voice": "am_michael"
+ }
+]
