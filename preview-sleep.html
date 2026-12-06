@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHAT HAPPENS IF YOU NEVER SLEEP AGAIN? — preview</title>
+<style>
+  @font-face { font-family: 'InterT'; src: url('/kit/fonts/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+  @font-face { font-family: 'InterT'; src: url('/kit/fonts/inter-tight-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  :root { --ink: #e9eefc; --dim: #96a3c2; --line: rgba(146,168,214,0.16); }
+  body {
+    margin: 0; background: radial-gradient(120% 70% at 50% -10%, #191327 0%, #0a0912 55%, #050409 100%);
+    color: var(--ink); font-family: 'InterT', system-ui, -apple-system, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+  .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #f2cb7a; margin: 0 0 12px; }
+  h1 { font-size: clamp(30px, 4.6vw, 54px); line-height: 1.02; margin: 0; letter-spacing: -.025em; max-width: 16ch; }
+  .lede { color: var(--dim); font-size: 16px; line-height: 1.55; max-width: 46ch; margin: 0 0 4px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .chip { font-size: 12.5px; color: #cfd9f2; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; background: rgba(20,28,54,0.55); white-space: nowrap; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 0.85fr); gap: 34px; align-items: start; margin: 38px 0 10px; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+  video { width: 100%; max-width: 430px; aspect-ratio: 9 / 16; border-radius: 16px; display: block; background: #05060d;
+          box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(160,185,235,.14); }
+  .notes { display: grid; gap: 16px; }
+  .note { border-left: 2px solid rgba(242,203,122,.55); padding: 2px 0 2px 15px; }
+  .note b { display: block; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #f2cb7a; margin-bottom: 5px; }
+  .note p { margin: 0; color: #c3cee8; font-size: 14.5px; line-height: 1.55; }
+  h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin: 52px 0 18px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 16px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border-radius: 10px; display: block; background: #06070e; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+  figcaption { font-size: 12.5px; color: var(--dim); margin-top: 8px; line-height: 1.4; }
+  figcaption b { display: block; color: #dbe4fa; font-size: 13px; margin-bottom: 2px; }
+  footer { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 20px; color: #7d8aab; font-size: 13px; }
+  a { color: #f2cb7a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">What if · 9:16 · English VO</p>
+      <h1>What happens if you never sleep again?</h1>
+    </div>
+    <p class="lede">One person decides to stay awake forever. Six scenes, from the eye at 11:59 to the clock at 03:33 — and the moment the brain starts forcing sleep without permission.</p>
+    <div class="meta">
+      <span class="chip">60 s</span>
+      <span class="chip">1080 × 1920</span>
+      <span class="chip">30 fps</span>
+      <span class="chip">voice + sound in code</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <video src="never-sleep.mp4" controls loop playsinline preload="metadata" poster="ns_01.png"></video>
+    <div class="notes">
+      <div class="note"><b>Look</b><p>Low-key flat vector: one warm lamp against cold blue, silhouettes with a lit edge, cards cut over the frame. No footage, no stock images — every frame is drawn in code.</p></div>
+      <div class="note"><b>Sound</b><p>A clock that speeds up as the hours pass, a heartbeat that rises with it, a 38 Hz drone, whispers, a ceramic mug, electrical buzz, and the drop to near-silence in the microsleep.</p></div>
+      <div class="note"><b>Voice</b><p>Kokoro, <code>am_michael</code> at 1.26× — six lines, 0.5 s to 58.0 s.</p></div>
+      <div class="note"><b>Made to be watched on mute</b><p>The hook lands at 0.2 s, captions follow the voice word for word in three-to-six-word chunks, an awake counter sits in the corner (00:00 → 24 → 48 → 72), and every cut punches in.</p></div>
+      <div class="note"><b>Careful with the facts</b><p>The hours are illustrative, not a countdown: a 2018 review of 21 studies and 760 participants found a progression from anxiety and perceptual distortions to hallucinations, not a fixed timetable for everyone.</p></div>
+    </div>
+  </section>
+
+  <h2>Storyboard — 12 frames from the film</h2>
+  <div class="grid">
+    <figure><img src="ns_01.png" alt="Extreme close-up of an eye with a clock reflected in it"><figcaption><b>The eye</b>0:01 — 11:59 in the reflection</figcaption></figure>
+    <figure><img src="ns_02.png" alt="A person sitting on the edge of a bed in a dark room"><figcaption><b>12:00</b>0:04 — the decision is made</figcaption></figure>
+    <figure><img src="ns_03.png" alt="A large digital clock racing through the hours"><figcaption><b>The hours run</b>0:08 — midnight to midnight</figcaption></figure>
+    <figure><img src="ns_04.png" alt="A person at a desk lit by a monitor, a mug falling"><figcaption><b>24 hours</b>0:11 — the mug goes</figcaption></figure>
+    <figure><img src="ns_05.png" alt="A reaction test with two bars, awake and at 24 hours"><figcaption><b>Slower</b>0:14 — the hand answers late</figcaption></figure>
+    <figure><img src="ns_06.png" alt="A dark corridor with a figure standing at the far end"><figcaption><b>48 hours</b>0:18 — someone at the end</figcaption></figure>
+    <figure><img src="ns_07.png" alt="A wall clock spinning above a dark corridor"><figcaption><b>Time slips</b>0:22 — the clock runs backwards</figcaption></figure>
+    <figure><img src="ns_08.png" alt="Close-up of a bloodshot eye"><figcaption><b>Red</b>0:25 — vision starts to lie</figcaption></figure>
+    <figure><img src="ns_09.png" alt="Several copies of the same silhouette in a dark room, floating clocks"><figcaption><b>72 hours</b>0:30 — the room fills with copies</figcaption></figure>
+    <figure><img src="ns_10.png" alt="A hand with a second, late copy of itself"><figcaption><b>Hands</b>0:35 — one of them is late</figcaption></figure>
+    <figure><img src="ns_11.png" alt="A person standing as the eyelids close over the frame"><figcaption><b>Microsleep</b>0:42 — the brain takes over</figcaption></figure>
+    <figure><img src="ns_12.png" alt="A digital clock reading 03:33 in the dark"><figcaption><b>03:33</b>0:54 — the clock keeps ticking</figcaption></figure>
+  </div>
+
+  <footer>
+    Film: <a href="never-sleep.mp4">never-sleep.mp4</a> · frames drawn with <code>projects/never-sleep/src/scene.js</code> · voice: Kokoro · mix: <code>projects/never-sleep/audio.py</code>
+  </footer>
+</div>
+</body>
+</html>
