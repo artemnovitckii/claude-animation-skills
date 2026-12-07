@@ -1,7 +1,7 @@
 import '../../reels/art_v2/perilvote/motion.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-const {pose,world,local,shoulder,hip,ARM,LEG,HANDS,action,locomotion,turning,grip,inReach,attachment}=globalThis.ReelsMotion;
+const {pose,world,local,shoulder,hip,ARM,LEG,HANDS,action,locomotion,turning,grip,inReach,attachment,transitionTarget}=globalThis.ReelsMotion;
 const delta=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b,tolerance=1e-6)=>assert.ok(delta(a,b)<tolerance,`${a} vs ${b}`);
 const root={x:510,y:1260,s:675,lean:.06};
@@ -97,4 +97,17 @@ test('attachment changes hands, then a released object remains at the measured r
   close(seek(2).position,[575,940]);
   assert.equal(seek(2).contact,null);
   assert.deepEqual(seek(1.23),seek(1.23));
+});
+
+test('a cross-body transition sweeps through the reachable arc instead of flipping at the shoulder',()=>{
+  const rig={...root,flip:-1};
+  const from=world(rig,[.10,-.297]),to=world(rig,[.10,-.773]);
+  let previous;
+  for(let n=0;n<=120;n++){
+    const target=transitionTarget(rig,'R',from,to,n/120);
+    const wrist=pose({...rig,targets:{R:target}}).hands.R;
+    close(target,wrist);
+    if(previous)assert.ok(delta(wrist,previous)<6);
+    previous=wrist;
+  }
 });

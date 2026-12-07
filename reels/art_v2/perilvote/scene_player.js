@@ -60,7 +60,7 @@ function pairScene(c,plan,shot,t) {
     const ready=spec.ready??[spec.x+.20*spec.s*flip,spec.y-.32*spec.s];
     const target=spec.target??[spec.x+.22*spec.s*flip,spec.y-.44*spec.s];
     const targets=['reach','grab','hold','release','point','press','push','pull'].includes(spec.action)?
-      {[hand]:spec.action==='hold'?target:motion.action(t,{kind:spec.action,start:spec.start??0,end:spec.end??end,ready,target})}:{};
+      {[hand]:spec.action==='hold'?target:motion.action(t,{kind:spec.action,start:spec.start??0,end:spec.end??end,ready,target,hand,root:{x:spec.x,y:spec.y,s:spec.s,flip,lean:0}})}:{};
     const turn=spec.action==='turn'?motion.turning(t,{start:0,end,from:flip}):{};
     return [actorPV(human?.look??spec.role??'technician',spec.x,spec.y,spec.s,{flip,...move,...turn,targets,
       gaze:spec.gaze??target,emotion:spec.action==='react'?motion.ramp(t,0,.68):0,pointing:spec.action==='point'?hand:null,time:t}),spec];

@@ -106,17 +106,32 @@ const ReelsMotion = (() => {
     const progress=ramp(t,start,end);
     return {flip:progress<.5?from:-from, profile:Math.max(.055,Math.abs(Math.cos(Math.PI*progress))), progress};
   }
-  function action(t,{kind,start,end,ready,target,finish=ready,hold=.5}) {
+  // Cross-body transitions can traverse the shoulder's excluded reach disk.
+  // Interpolation outside that disk stays linear. Through it, swing the target
+  // around the joint and retain a consistent wrist direction.
+  function transitionTarget(root,hand,from,to,u) {
+    const origin=shoulder(hand);
+    const vector=p=>local(root,p).map((v,i)=>v-origin[i]);
+    const a=vector(from),b=vector(to),d=b.map((v,i)=>v-a[i]);
+    const closest=clamp(-(a[0]*d[0]+a[1]*d[1])/Math.max(1e-8,d[0]**2+d[1]**2));
+    if(magnitude(blend(a,b,closest))>=.074) return blend(from,to,u);
+    const angle=Math.atan2(a[1],a[0]),end=Math.atan2(b[1],b[0]);
+    const arc=Math.atan2(Math.sin(end-angle),Math.cos(end-angle));
+    const radius=mix(Math.max(.074,magnitude(a)),Math.max(.074,magnitude(b)),u);
+    return world(root,[origin[0]+radius*Math.cos(angle+arc*u),origin[1]+radius*Math.sin(angle+arc*u)]);
+  }
+  function action(t,{kind,start,end,ready,target,finish=ready,hold=.5,root,hand}) {
     const u=clamp((t-start)/(end-start));
     const approach=kind==='point'?.42:.49;
+    const move=(a,b,u)=>root&&hand?transitionTarget(root,hand,a,b,u):blend(a,b,u);
     const pull=kind==='pull',push=kind==='push',press=kind==='press';
     const advance=press?6:push?32:pull?-30:0;
     const intent=target.map((v,i)=>v+(v-ready[i])*advance/Math.max(1,magnitude(target.map((x,j)=>x-ready[j]))));
-    if(u<.16) return blend(ready,blend(ready,target,-.08),ramp(u,0,.16));
-    if(u<approach) return blend(blend(ready,target,-.08),target,ramp(u,.16,approach));
-    if(u<hold+.18) return blend(target,intent,ramp(u,approach,hold+.18));
+    if(u<.16) return move(ready,blend(ready,target,-.08),ramp(u,0,.16));
+    if(u<approach) return move(blend(ready,target,-.08),target,ramp(u,.16,approach));
+    if(u<hold+.18) return move(target,intent,ramp(u,approach,hold+.18));
     if(kind==='hold'||kind==='grab') return intent;
-    return blend(intent,finish,ramp(u,hold+.18,1));
+    return move(intent,finish,ramp(u,hold+.18,1));
   }
   function grip(hands,offset=[0,0]) {
     const center=hands.reduce((p,h)=>[p[0]+h[0]/hands.length,p[1]+h[1]/hands.length],[0,0]);
@@ -131,6 +146,6 @@ const ReelsMotion = (() => {
     const wrist=sampleWrist(active.actor,active.hand,ended?active.releaseAt:t);
     return {position:grip([wrist],active.offset??[0,0]),contact:ended?null:active};
   }
-  return {ARM,LEG,HANDS,shoulder,hip,clamp,mix,smooth,ramp,blend,world,local,chain,inReach,pose,locomotion,turning,action,grip,attachment};
+  return {ARM,LEG,HANDS,shoulder,hip,clamp,mix,smooth,ramp,blend,world,local,chain,inReach,pose,locomotion,turning,action,transitionTarget,grip,attachment};
 })();
 globalThis.ReelsMotion=ReelsMotion;

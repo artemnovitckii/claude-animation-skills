@@ -61,7 +61,9 @@ def finish(raw, final, out, *, narration=None, captions=None, brand=None):
     video_filter = "scale=1080:1920:in_range=auto:out_range=tv,setsar=1,fps=30,format=yuv420p"
     if narration:
         inputs += ["-i", narration]
-        mix = "[1:a]volume=.24[music];[2:a]volume=.44[effects];[3:a]volume=1.6[voice];[music][effects][voice]amix=inputs=3:duration=first:normalize=0"
+        mix = ("[1:a]volume=.5[music];[2:a]volume=.5[effects];"
+               "[3:a]acompressor=threshold=.10:ratio=4:attack=4:release=100:makeup=1.5[voice];"
+               "[music][effects][voice]amix=inputs=3:duration=first:normalize=0")
     if captions:
         accent = {"whyomaly":"5AF6C9","clue_after_dark":"65AAD8","perilvote":"7879FF"}[brand]
         video_filter += (f",subtitles='{captions}':force_style='FontName=DejaVu Sans,FontSize=16,PrimaryColour=&H00{accent},"

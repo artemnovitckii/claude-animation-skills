@@ -51,6 +51,13 @@ function renderAt(t) {
   const preset=shot?.camera.preset;
   const spans={establish:[0,2.30],approach:[2.30,4.75],evidence:[4.75,6.45],reveal:[6.45,10]};
   if(shot) t=lerp(...spans[preset],(t-shot.start)/(shot.end-shot.start));
+  if(shot){
+    const keyPlacement=shot.assets?.find(asset=>asset.id==='drill_key')?.position;
+    tag.position.set(...(keyPlacement??[1.56,1.446,-5.23]));
+    const dummyPlacement=shot.assets?.find(asset=>asset.id==='dummy')?.position;
+    pedestal.position.set(...(dummyPlacement??[0,0,-14.28]));
+    front.intensity=shot.lighting?.key??9;
+  }
   gate.rotation.y=smooth(6.11,7.53,t)*1.52;
   dummy.rotation.y=-.88+Math.min(t,10)*.145;
   set.userData.flicker.intensity=12*(1-.63*Math.max(0,1-Math.abs(t-2.85)/.115));
@@ -77,11 +84,7 @@ function renderAt(t) {
     if(shot.camera.fov)camera.fov=shot.camera.fov;
     const cue=shot.caption;
     if(cue?.text&&absolute>=cue.start&&absolute<cue.end) caption('',' '+cue.text);
-    const keyPlacement=shot.assets?.find(asset=>asset.id==='drill_key')?.position;
-    tag.position.set(...(keyPlacement??[1.56,1.446,-5.23]));
-    const dummyPlacement=shot.assets?.find(asset=>asset.id==='dummy')?.position;
-    pedestal.position.set(...(dummyPlacement??[0,0,-14.28]));
-    front.intensity=shot.lighting?.key??9;
+
   }
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);
