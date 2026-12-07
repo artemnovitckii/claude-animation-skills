@@ -53,6 +53,10 @@ jobs:
           npm ci --prefix kit
           cd kit
           npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        if: matrix.script != ''
+        with:
+          python-version: '3.12'
       - name: Set up local narration and alignment models
         if: matrix.script != ''
         run: bash kit/setup.sh --voice
@@ -78,7 +82,7 @@ jobs:
       - name: Compare corrected arms against the dynamic baseline
         if: steps.baseline.outcome == 'success'
         run: |
-          python3 reels/render_art_v2.py perilvote "$RUNNER_TEMP/animation-validation" --compare "$RUNNER_TEMP/dynamic-baseline"
+          python3 reels/render_art_v2.py perilvote "$RUNNER_TEMP/animation-validation" --compare "$RUNNER_TEMP/dynamic-baseline/Perilvote_V2_Preview.mp4"
           mv "$RUNNER_TEMP/animation-validation/V1-top_V2-bottom.jpg" "$RUNNER_TEMP/animation-validation/Dynamic-before-top_Corrected-bottom.jpg"
       - uses: actions/upload-artifact@v4
         if: always()

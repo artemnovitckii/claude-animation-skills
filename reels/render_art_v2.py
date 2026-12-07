@@ -155,7 +155,7 @@ def validate(final, out, duration):
 
 
 def compare(brand, baseline, out, times, duration):
-    old_video = baseline / f"{brand}_ART_TEST.mp4"
+    old_video = baseline if baseline.is_file() else baseline / f"{brand}_ART_TEST.mp4"
     old_duration = anim.duration(old_video)
     before = out / "before"
     before.mkdir(exist_ok=True)
@@ -173,7 +173,7 @@ def main():
     parser.add_argument("brand", choices=BRANDS)
     parser.add_argument("output", type=Path)
     parser.add_argument("--stills-only", action="store_true")
-    parser.add_argument("--compare", type=Path, help="Build a comparison from an unpacked V1 artifact")
+    parser.add_argument("--compare", type=Path, help="Build a comparison from an unpacked V1 artifact or baseline MP4")
     parser.add_argument("--variant", choices=("rig","flood"), help="Perilvote rig demo or corrected flood-control edit")
     parser.add_argument("--script", type=Path, help="External text, Markdown or JSON episode")
     parser.add_argument("--decision", type=Path, help="Decision JSON for text or Markdown without frontmatter")
