@@ -31,7 +31,6 @@ jobs:
           - brand: perilvote
             title: Perilvote
     env:
-      OUT: ${{ runner.temp }}/reels-v2
       GL: swiftshader
       ANIM_BROWSER: bundled
     steps:
@@ -52,7 +51,7 @@ jobs:
         run: |
           args=()
           if [[ "$STILLS_ONLY" == true ]]; then args+=(--stills-only); fi
-          python3 reels/render_art_v2.py "${{ matrix.brand }}" "$OUT" "${args[@]}"
+          python3 reels/render_art_v2.py "${{ matrix.brand }}" "$RUNNER_TEMP/reels-v2" "${args[@]}"
       - name: Download V1 comparison source
         if: ${{ !inputs.stills_only }}
         id: baseline
@@ -66,19 +65,19 @@ jobs:
       - name: Assemble before-and-after contact sheet
         if: ${{ steps.baseline.outcome == 'success' }}
         run: |
-          python3 reels/render_art_v2.py "${{ matrix.brand }}" "$OUT" --compare "$RUNNER_TEMP/reels-v1"
+          python3 reels/render_art_v2.py "${{ matrix.brand }}" "$RUNNER_TEMP/reels-v2" --compare "$RUNNER_TEMP/reels-v1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Reels-V2-${{ matrix.title }}-Package
-          path: ${{ env.OUT }}/
+          path: ${{ runner.temp }}/reels-v2/
           retention-days: 30
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: ${{ success() && !inputs.stills_only }}
         with:
           name: ${{ matrix.title }}_V2_Preview
-          path: ${{ env.OUT }}/${{ matrix.title }}_V2_Preview.mp4
+          path: ${{ runner.temp }}/reels-v2/${{ matrix.title }}_V2_Preview.mp4
           retention-days: 30
           compression-level: 0
           if-no-files-found: error
