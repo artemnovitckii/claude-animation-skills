@@ -1,0 +1,44 @@
+name: Reels art direction tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [reels-production]
+    paths:
+      - '.github/workflows/reels-art-tests.yml'
+      - 'reels/art_test_scenes.json'
+      - 'reels/render_art_test.py'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        brand: [whyomaly, clue_after_dark, perilvote]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up original engine
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          bash kit/setup.sh
+          cd kit
+          npx playwright install-deps chromium
+      - name: Render and validate original art test
+        env:
+          GL: swiftshader
+          ANIM_BROWSER: bundled
+        run: python3 reels/render_art_test.py "${{ matrix.brand }}" "$RUNNER_TEMP/art-tests/${{ matrix.brand }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: art-test-${{ matrix.brand }}
+          path: ${{ runner.temp }}/art-tests/${{ matrix.brand }}/
+          retention-days: 7
+          if-no-files-found: warn
