@@ -39,3 +39,9 @@ function headKit(c,kit,x,y,r) {
     fit(x+.126,y-.007,x+.171,y-.033);
   }
 }
+function handPoint(c,points) {
+  const [x,y]=points[2], angle=points[3];
+  const tx=x+Math.cos(angle)*.038,ty=y+Math.sin(angle)*.038;
+  line(c,x,y,tx,ty,.025,PV.ink);
+  line(c,x,y,tx,ty,.014,'#d1cfca');
+}

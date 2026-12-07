@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {ink,v,attach,finish,studio,diagram} from './studio.js';
 
-export const DURATION=8;
+const plan=window.REELS_PLAN;
+export const DURATION=plan?.duration??8;
 export const FADES=[];
 export const CAPTIONS=[];
 const LENGTH=1.36, LIMIT=.90, GRAVITY=9.81, SLOW=3;
@@ -40,14 +41,34 @@ function build({makeStage}) {
   attach(rotor,new THREE.CylinderGeometry(.055,.055,.018,24).rotateX(Math.PI/2),steel,0,-LENGTH,.21);
   const draw=diagram();
   return {scene,camera,update(t) {
+    const absolute=t;
+    const shot=plan?.shots.find(s=>t>=s.start&&t<s.end);
+    const progress=shot?(t-shot.start)/(shot.end-shot.start):0;
+    const preset=shot?.camera.preset;
+    const phases={establish:[0,1.8],mechanism:[RELEASE,turnaround],payoff:[4.8,8]};
+    const phase=phases[preset];
+    if(phase)t=THREE.MathUtils.lerp(...phase,progress);
     const theta=angle(t);
+    const renderDiagram=(cam,title,body,infographic)=>{
+      if(shot?.camera.position)cam.position.set(...shot.camera.position);
+      if(shot?.camera.lookAt)cam.lookAt(...shot.camera.lookAt);
+      draw(cam,title,body,({trace,pin,text})=>{
+        infographic({trace,pin,text});
+        const cue=shot?.caption;
+        if(cue?.text&&absolute>=cue.start&&absolute<cue.end){
+          const words=cue.text.split(/\s+/);
+          for(let i=0;i<Math.min(16,words.length);i+=8)text(70,1020+28*i/8,words.slice(i,i+8).join(' '),19);
+        }
+      });
+    };
     rotor.rotation.z=theta;
-    if(t<1.8) {
+    if(shot) rotor.visible=shot.assets?.some(a=>a.id==='pendulum'&&a.visible!==false)??true;
+    if(preset==='establish'||(!preset&&t<1.8)) {
       camera.position.set(.80,2.94,6.70); camera.lookAt(0,1.27,0);
-      draw(camera,'THE PENDULUM','Release it without a push.',({pin})=>pin(position(theta).add(v(0,0,.2)),104,-65,'RELEASE'));
-    } else if(t<4.75) {
+      renderDiagram(camera,'THE PENDULUM','Release it without a push.',({pin})=>pin(position(theta).add(v(0,0,.2)),104,-65,'RELEASE'));
+    } else if(preset==='mechanism'||(!preset&&t<4.75)) {
       camera.position.set(.03,1.99,6.18); camera.lookAt(0,1.19,0);
-      draw(camera,'FASTEST AT THE BOTTOM','Gravity trades height for speed.',({trace,pin,text})=>{
+      renderDiagram(camera,'FASTEST AT THE BOTTOM','Gravity trades height for speed.',({trace,pin,text})=>{
         trace(arc,'#C9F65A','4 8');
         const p=position(theta).add(v(0,0,.24));
         const d=v(Math.cos(theta),Math.sin(theta)).multiplyScalar(.34);
@@ -57,11 +78,11 @@ function build({makeStage}) {
         trace([p,tip]);
         trace([tip.clone().add(head1),tip,tip.clone().add(head2)]);
         pin(p,-48,105,'DIRECTION OF MOTION');
-        text(70,960,'3× SLOW MOTION',19,'#C9F65A');
+        text(70,960,shot?'MOTION SHOWN OVER ONE SWING':'3× SLOW MOTION',19,'#C9F65A');
       });
     } else {
       camera.position.set(0,2.37,6.47); camera.lookAt(0,1.25,0);
-      draw(camera,'BACK TO THE SAME HEIGHT','In the ideal model, energy is conserved.',({trace,pin,text})=>{
+      renderDiagram(camera,'BACK TO THE SAME HEIGHT','In the ideal model, energy is conserved.',({trace,pin,text})=>{
         const a=position(-LIMIT).add(v(0,0,.24)),b=position(LIMIT).add(v(0,0,.24));
         trace([a,b],'#C9F65A','6 8');
         for(const p of [a,b]) trace([p.clone().add(v(0,-.07)),p.clone().add(v(0,.07))]);
@@ -70,7 +91,7 @@ function build({makeStage}) {
         if(t>=turnaround) text(70,960,'TURNING POINT · FREEZE FRAME',19,'#C9F65A');
       });
     }
-    return {bloom:0,exposure:1.04};
+    return {bloom:0,exposure:shot?.lighting?.exposure??1.04};
   }};
 }
 export const SHOTS=[{start:0,end:DURATION,build}];

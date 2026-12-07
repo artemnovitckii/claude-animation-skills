@@ -48,11 +48,11 @@ def writing(path, data):
         target.writeframes(data)
 
 
-def stems(brand, destination, duration):
+def stems(brand, destination, duration, *, scene_cues=None):
     score, effects = bytearray(), bytearray()
     tracks = bed(brand, duration)
     chord_seconds, chords = SCORES[brand]
-    cues = [(start, VOICES[name]) for start, name in CUES[brand]]
+    cues = [(start, VOICES[name]) for start, name in (CUES[brand] if scene_cues is None else scene_cues)]
     for sample in range(duration * RATE):
         t = sample / RATE
         fade = min(1, t / .32, (duration - t) / .32)

@@ -112,17 +112,33 @@ function captionPV(c,a,b) {
   type(c,b,145,1431,38,{outline:4});
 }
 function vote(c,{context,question,choices}) {
+  if(typeof question==='string') question=voteLines(c,question);
   const fade=c.createLinearGradient(0,620,0,1500);
   fade.addColorStop(0,'rgba(12,13,16,0)');fade.addColorStop(.24,'rgba(12,13,16,.91)');fade.addColorStop(1,'#101114');
   c.fillStyle=fade;c.fillRect(0,620,W,1300);
   type(c,context,112,821,26,{font:'Mono',color:'#FF8178',outline:4});
-  question.forEach((s,i)=>type(c,s,112,882+i*59,53,{font:'Inter Tight',outline:6}));
+  const size=question.length>2?42:53;
+  question.forEach((s,i)=>type(c,s,112,(question.length>2?852:882)+i*(size+6),size,{font:'Inter Tight',outline:6}));
   line(c,112,978,968,978,2,'#5f626b');
+  c.save();c.font='700 37px Inter, sans-serif';
+  const maxWidth=Math.max(...choices.map(s=>c.measureText(s).width));c.restore();
+  const choiceSize=Math.min(37,Math.floor(708*37/maxWidth));
   choices.forEach((s,i)=>{
     const y=1034+i*105;
     panel(c,112,y-39,856,82,'#1e2026','#555761',4);
     type(c,'ABC'[i],154,y,34,{font:'Mono',color:'#FF8178'});
-    type(c,s,224,y,37);
+    type(c,s,224,y,choiceSize);
   });
   type(c,'Vote A, B or C and explain why.',112,1394,32,{color:'#d8d8d4',outline:3});
+}
+
+function voteLines(c,question) {
+  c.save();c.font='700 53px "Inter Tight", sans-serif';
+  const lines=[''];
+  for(const word of question.trim().split(/\s+/)) {
+    const last=lines.at(-1), candidate=last?last+' '+word:word;
+    if(last && c.measureText(candidate).width>850) lines.push(word);
+    else lines[lines.length-1]=candidate;
+  }
+  c.restore();return lines;
 }

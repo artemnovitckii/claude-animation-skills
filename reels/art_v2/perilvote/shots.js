@@ -3,18 +3,6 @@ const SHOTS=[];
 const mixPV=(a,b,u)=>a+(b-a)*u;
 const rampPV=(t,a,b)=>ease(clamp((t-a)/(b-a),0,1));
 const pulsePV=(t,at,width)=>Math.max(0,1-Math.abs(t-at)/width);
-function actorPV(c,role,x,y,s,o={}){
-  const officer=role==='officer', walk=o.walk||0, phase=o.phase||0;
-  const stride=Math.sin(phase)*walk*.64;
-  const bend=(v)=>Math.max(0,v)*.62;
-  drawStick(c,{x,y,s,hat:'none',belt:false,kit:role,
-    cols:officer?['#6d7482','#6d7482']:['#44353b','#44353b'],
-    lean:o.lean||0, bob:walk*(-.012*Math.abs(Math.sin(phase))),
-    legs:{L:[.17+stride,-bend(stride)],R:[.17+stride,-bend(-stride)]},
-    arms:{L:o.left?{ik:o.left,bend:1}:[.32-stride,-.44],R:o.right?{ik:o.right,bend:-1}:[.32-stride,-.44]},
-    headTilt:o.tilt||0,face:{mouth:o.shock?'o':'flat',eyes:o.shock?'wide':'normal',eyeR:.030,browUp:o.shock?.7:0,browAng:o.shock?-.26:.18,look:o.look||[0,0],turn:o.turn||0,blink:pulsePV(o.time||0,.79,.095)}
-  });
-}
 function liveRoom(c,t){
   controlRoom(c);
   const flash=.5+.5*Math.sin(t*5.5);
@@ -28,11 +16,21 @@ function liveRoom(c,t){
 function pairPV(c,t,{run=0,point=0,deliver=0,shock=0,scale=1,tx=0,ty=0}={}){
   c.save();c.translate(tx,ty);c.scale(scale,scale);
   liveRoom(c,t);
-  const x=mixPV(1125,739,run), docX=mixPV(689,546,deliver),docY=mixPV(989,1140,deliver);
-  actorPV(c,'officer',337,1259,709,{time:t,look:[point?1:.75,shock?1:0],turn:.35*point,tilt:shock?.12:-.05*point,shock:shock>.3,right:[mixPV(.19,.28,shock),mixPV(-.35,-.67,shock)]});
-  actorPV(c,'technician',x,1243,675,{time:t+.4,walk:run<.98?1:0,phase:t*13,lean:run<.98?-.16:0,look:[-1,-point],turn:-.35,left:point?[-.21,-.74]:deliver>0?[(docX+82-x)/675,(docY-87-1243)/675]:[-.17,-.41],right:[.19,-.38]});
+  const move=motion.locomotion(t,{from:1125,to:739,y:1243,s:675,start:0,end:1.15,mode:'run',flip:-1});
+  const officer=actorPV('officer',337,1259,709,{time:t,gaze:[695,shock?1130:750],emotion:shock*.72,
+    targets:{R:[462,1059-shock*105]}});
+  const pointTarget=motion.blend([593,1051],[536,804],point);
+  const target=deliver?[610,1051]:point?pointTarget:undefined;
+  const technician=actorPV('technician',move.x,move.y,move.s,{...move,time:t+.4,
+    gaze:[point?387:520,point?780:960],targets:target?{R:target}:{},pointing:point>.65?'R':null});
+  paintActorPV(c,officer);
+  paintActorPV(c,technician);
   c.save();c.translate(0,-62);desk(c);c.restore();
-  if(deliver>0)order(c,docX,docY,.55,-.15);
+  if(deliver>0) {
+    const [x,y]=motion.grip([technician.solved.hands.R],[-82,87]);
+    order(c,x,y,.55,-.15);
+    paintGripPV(c,technician,'R');
+  }
   foreground(c);c.restore();
 }
 function gatePV(c,t){
@@ -46,8 +44,8 @@ function gatePV(c,t){
   const water=1210-75*rampPV(t,0,1.5);
   c.fillStyle='#4b535f';c.fillRect(195,water,690,600);
   for(let i=0;i<5;i++){const y=water+20+i*32;line(c,200,y,880,y+7*Math.sin(t*5+i),4,'#9299a3');}
-  actorPV(c,'technician',415,1260,410,{look:[0,-1],left:[-.18,-.72],shock:true,time:t});
-  actorPV(c,'officer',655,1260,390,{look:[0,-1],right:[.19,-.71],shock:true,time:t+.3});
+  paintActorPV(c,actorPV('crew',415,1260,410,{gaze:[415,680],targets:{L:[312,980]},emotion:.5,time:t}));
+  paintActorPV(c,actorPV('crew',655,1260,390,{gaze:[655,680],flip:-1,targets:{L:[755,990]},emotion:.7,time:t+.3}));
   const gateY=410+185*rampPV(t,0,1.35);
   panel(c,195,gateY-440,690,440,'#535965','#111318',2);
   for(let i=0;i<8;i++){line(c,205,gateY-i*55,875,gateY-i*55,8,'#292d34');}
@@ -77,8 +75,7 @@ function hesitationPV(c,t){
   panel(c,360,956,360,180,'#171a20','#777D87',20);
   circle(c,540,1045,72);fillStroke(c,'#bd3c35',9,PV.ink);
   circle(c,540,1036,54);fillStroke(c,PV.red,5,PV.ink);
-  const reach=rampPV(t,0,.85), withdraw=rampPV(t,1.2,1.65);
-  const x=880-205*reach+25*withdraw,y=1415-300*reach+26*withdraw;
+  const [x,y]=motion.action(t,{kind:'reach',start:0,end:2,ready:[880,1415],target:[665,1131],finish:[705,1171]});
   line(c,1080,1550,x,y,126,PV.ink);line(c,1080,1550,x,y,96,'#6d7482');
   circle(c,x,y,53);fillStroke(c,PV.paper,9,PV.ink);
   line(c,x-27,y-22,x-73,y-71,28,PV.ink);line(c,x-27,y-22,x-73,y-71,18,PV.paper);
@@ -88,6 +85,6 @@ SHOTS.push({start:0,end:1.5,tr:'cut',draw(c,t){pairPV(c,t,{run:rampPV(t,0,1.15)}
 SHOTS.push({start:1.5,end:3,tr:'cut',draw(c,t){pairPV(c,t+1.5,{run:1,point:rampPV(t,0,.45),scale:1.13,tx:-68,ty:-80});captionPV(c,'BAY 04','The gate is coming down.');}});
 SHOTS.push({start:3,end:4.5,tr:'cut',draw(c,t){gatePV(c,t);captionPV(c,'CREW INSIDE','The seal is not final yet.');}});
 SHOTS.push({start:4.5,end:6,tr:'cut',draw(c,t){closeOrderPV(c,t);captionPV(c,'THE ORDER','Someone authorized it.');}});
-SHOTS.push({start:6,end:8,tr:'cut',draw(c,t){pairPV(c,t+6,{run:1,deliver:1,shock:rampPV(t,.12,.55),scale:1.48,tx:-150,ty:-170});captionPV(c,'SIGNED BY M. VALE','Your brother signed it.');}});
+SHOTS.push({start:6,end:8,tr:'cut',draw(c,t){pairPV(c,t+6,{run:1,deliver:1,shock:rampPV(t,.12,.55),scale:1.30,tx:-91,ty:-93});captionPV(c,'SIGNED BY M. VALE','Your brother signed it.');}});
 SHOTS.push({start:8,end:10,tr:'cut',draw(c,t){hesitationPV(c,t);captionPV(c,'YOU HAVE SECONDS','What will you do?');}});
 SHOTS.push({start:10,end:17,tr:'cut',draw(c,t){pairPV(c,t+10,{run:1,deliver:1,shock:.4,scale:1.02,tx:-9,ty:-124});vote(c,{context:'BAY 04 / THE SEAL ORDER',question:['How do you handle','your brother’s order?'],choices:['Expose the order','Pause to verify it','Hand off the decision']});}});

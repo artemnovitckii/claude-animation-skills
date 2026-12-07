@@ -1,4 +1,5 @@
 """Stage the V2 scenes in isolated copies of the original engine entry points."""
+import json
 import os
 import shutil
 import subprocess
@@ -20,7 +21,12 @@ def replace(text, old, new):
     return text.replace(old, new, 1)
 
 
-def stage(brand, work, duration):
+def inject_plan(html, plan):
+    payload = json.dumps(plan, ensure_ascii=True).replace("<", "\\u003c")
+    return replace(html, "</head>", f"<script>window.REELS_PLAN={payload};</script></head>")
+
+
+def stage(brand, work, duration, *, plan=None, variant=None):
     source = LAYER / brand
     if brand == "whyomaly":
         engine = ROOT / "skills/zach-d-films/engine"
@@ -31,7 +37,8 @@ def stage(brand, work, duration):
         # Use locally bundled typography available to all three scenes.
         shutil.copyfile(KIT / "fonts/inter-700-normal.woff2", work / "Inter.woff2")
         html = work / "index.html"
-        html.write_text(replace(read(html), "node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2", "Inter.woff2"))
+        document = replace(read(html), "node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2", "Inter.woff2")
+        html.write_text(inject_plan(document, plan) if plan else document)
         entry = work / "src/main.js"
         js = replace(read(entry), "  bloom.strength =", "  bloom.enabled = (r.bloom ?? .35) > 0;\n  bloom.strength =")
         entry.write_text(js)
@@ -48,6 +55,8 @@ def stage(brand, work, duration):
       previousTime = t;
     }
     const buf = previousFrame;""")
+        if plan:
+            js = replace(js, "const t = seek < 1.05 ? 0 : Math.min(seek, 4.8);", "const t = seek;")
         runner.write_text(js)
         return runner
     if brand == "clue_after_dark":
@@ -66,7 +75,7 @@ def stage(brand, work, duration):
 </style>""")
         scene = before + "// --- bitmap font" + alphabet + "\n".join(read(source / name) for name in ("assets.js", "scene.js"))
         template = work.parent / "clue-v2.html"
-        template.write_text(scene, encoding="utf-8")
+        template.write_text(inject_plan(scene, plan) if plan else scene, encoding="utf-8")
         anim.prepare(template, {"lines": ["", ""]}, duration, work, True)
         return LAYER / "capture_low_poly.mjs"
 
@@ -86,14 +95,35 @@ def stage(brand, work, duration):
 @font-face{font-family:'Inter Tight';src:url(fonts/inter-tight-latin-700-normal.woff2);font-weight:700}
 @font-face{font-family:Mono;src:url(fonts/jetbrains-mono-latin-500-normal.woff2);font-weight:700}
 </style>
-<script src="assets.js"></script><script src="wardrobe.js"></script><script src="shots.js">"""))
+<script src="assets.js"></script><script src="wardrobe.js"></script><script src="motion.js"></script><script src="actors.js"></script><script src="shots.js">"""))
+    if plan or variant == "rig":
+        document = replace(read(html), '<script src="shots.js">', '<script src="scene_player.js"></script><script src="shots.js">')
+        html.write_text(inject_plan(document, plan) if plan else document)
+    if plan:
+        (web / "shots.js").write_text("const SHOTS=sceneShots(window.REELS_PLAN);\n")
+    if variant == "rig":
+        shutil.copyfile(source / "rig_demo.js", web / "shots.js")
     lib = web / "lib.js"
     lib.write_text(read(lib).replace("#221c22", "#101114"))
     chars = web / "chars.js"
     rig = read(chars).replace("#f6f2ea", "#F5F5EF").replace("#dcd5ca", "#bfc2c6").replace("rgba(40,20,30,.22)", "rgba(0,0,0,.54)")
     rig = replace(rig, "    shadeShape(ctx, torso", "    if(o.kit) {ctx.save();torso();ctx.clip();jacket(ctx,o.kit);ctx.restore();}\n    shadeShape(ctx, torso")
-    rig = replace(rig, "    circle(ctx, p[2][0], p[2][1], .03); ctx.fillStyle = ink; ctx.fill();",
-                  "    if(o.kit) sleeve(ctx,o.kit,p);\n    else {circle(ctx, p[2][0], p[2][1], .03);ctx.fillStyle=ink;ctx.fill();}")
+    rig = replace(rig, "  const bounce = o.bob || 0;", """  const bounce = o.bob || 0;
+  const solved = o.solved;
+  const dressedArm = k => {
+    if (k === o.hiddenArm) return;
+    sleeve(ctx, o.kit, solved.arms[k]);
+    if (k === o.pointingArm) handPoint(ctx,solved.arms[k]);
+  };""")
+    rig = replace(rig, "  ctx.scale(s * flip, s * (o.squash || 1));", "  ctx.scale(s * flip * (o.profile || 1), s * (o.squash || 1));")
+    rig = replace(rig, "const p = limbPts(side * .055, hipY, side, a1, a2, .155, .155);", "const p = solved?.legs[k] ?? limbPts(side * .055, hipY, side, a1, a2, .155, .155);")
+    rig = replace(rig, "  // torso (bean)", "  if(solved) dressedArm(solved.armBack);\n  // torso (bean)")
+    rig = replace(rig, "  const handP = {};", "  if(solved) dressedArm(solved.armBack==='L'?'R':'L');\n  const handP = {};")
+    rig = replace(rig, "  for (const [k, side] of [['L', -1], ['R', 1]]) {\n    const al", "  if(!solved) for (const [k, side] of [['L', -1], ['R', 1]]) {\n    const al")
+    rig = replace(rig, "  // torso (bean)", "  ctx.save();if(o.profile)ctx.scale(Math.max(.45,o.profile)/o.profile,1);\n  // torso (bean)")
+    rig = replace(rig, "  // arms", "  ctx.restore();\n  // arms")
+    rig = replace(rig, "  // head", "  ctx.save();if(o.profile)ctx.scale(Math.max(.76,o.profile)/o.profile,1);\n  // head")
+    rig = replace(rig, "  drawFace(ctx, hx, hy, hr, o.face || {}, o, sil);\n  ctx.restore();", "  drawFace(ctx, hx, hy, hr, o.face || {}, o, sil);\n  ctx.restore();\n  ctx.restore();")
     rig = replace(rig, "  drawFace(ctx, hx, hy, hr, o.face || {}, o, sil);",
                   "  drawFace(ctx, hx, hy, hr, o.face || {}, o, sil);\n  if(o.kit) headKit(ctx,o.kit,hx,hy,hr);")
     chars.write_text(rig)

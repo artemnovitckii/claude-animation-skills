@@ -40,12 +40,17 @@ const sub=document.createElement('div');
 sub.className='cad-caption';
 document.getElementById('root').append(sub);
 function caption(lead,rest) {
-  if(sub.dataset.lead===lead) return;
+  if(sub.dataset.lead===lead&&sub.dataset.rest===rest) return;
   const accent=document.createElement('strong');accent.textContent=lead;
-  sub.dataset.lead=lead;sub.replaceChildren(accent,document.createTextNode(rest));
+  sub.dataset.lead=lead;sub.dataset.rest=rest;sub.replaceChildren(accent,document.createTextNode(rest));
 }
 
 function renderAt(t) {
+  const absolute=t;
+  const shot=window.REELS_PLAN?.shots.find(s=>t>=s.start&&t<s.end);
+  const preset=shot?.camera.preset;
+  const spans={establish:[0,2.30],approach:[2.30,4.75],evidence:[4.75,6.45],reveal:[6.45,10]};
+  if(shot) t=lerp(...spans[preset],(t-shot.start)/(shot.end-shot.start));
   gate.rotation.y=smooth(6.11,7.53,t)*1.52;
   dummy.rotation.y=-.88+Math.min(t,10)*.145;
   set.userData.flicker.intensity=12*(1-.63*Math.max(0,1-Math.abs(t-2.85)/.115));
@@ -65,6 +70,18 @@ function renderAt(t) {
     camera.lookAt(-.035,1.24,-14.28);
     if(t<8) caption('The door',' swings inward.');
     else caption('A training dummy.',' The base was turning.');
+  }
+  if(shot){
+    if(shot.camera.position)camera.position.set(...shot.camera.position);
+    if(shot.camera.lookAt)camera.lookAt(...shot.camera.lookAt);
+    if(shot.camera.fov)camera.fov=shot.camera.fov;
+    const cue=shot.caption;
+    if(cue?.text&&absolute>=cue.start&&absolute<cue.end) caption('',' '+cue.text);
+    const keyPlacement=shot.assets?.find(asset=>asset.id==='drill_key')?.position;
+    tag.position.set(...(keyPlacement??[1.56,1.446,-5.23]));
+    const dummyPlacement=shot.assets?.find(asset=>asset.id==='dummy')?.position;
+    pedestal.position.set(...(dummyPlacement??[0,0,-14.28]));
+    front.intensity=shot.lighting?.key??9;
   }
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);
