@@ -44,8 +44,8 @@ function gatePV(c,t){
   const water=1210-75*rampPV(t,0,1.5);
   c.fillStyle='#4b535f';c.fillRect(195,water,690,600);
   for(let i=0;i<5;i++){const y=water+20+i*32;line(c,200,y,880,y+7*Math.sin(t*5+i),4,'#9299a3');}
-  paintActorPV(c,actorPV('crew',415,1260,410,{gaze:[415,680],targets:{L:[312,980]},emotion:.5,time:t}));
-  paintActorPV(c,actorPV('crew',655,1260,390,{gaze:[655,680],flip:-1,targets:{L:[755,990]},emotion:.7,time:t+.3}));
+  paintActorPV(c,actorPV('crew',415,1260,410,{gaze:[415,680],targets:{L:[316,1045]},emotion:.5,time:t}));
+  paintActorPV(c,actorPV('crew',655,1260,390,{gaze:[655,680],flip:-1,targets:{L:[753,1045]},emotion:.7,time:t+.3}));
   const gateY=410+185*rampPV(t,0,1.35);
   panel(c,195,gateY-440,690,440,'#535965','#111318',2);
   for(let i=0;i<8;i++){line(c,205,gateY-i*55,875,gateY-i*55,8,'#292d34');}

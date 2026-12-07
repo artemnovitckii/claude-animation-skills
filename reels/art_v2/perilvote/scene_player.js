@@ -52,7 +52,7 @@ function pairScene(c,plan,shot,t) {
     {id:plan.characters[1]?.id,role:'technician',x:737,y:1243,s:675,flip:-1,
      action:preset==='establish'?'walk':preset==='interaction'?'point':'hold',from:821,target:[541,849]}
   ];
-  const posed=actors.map(spec=>{
+  const actorAt=(spec,t)=>{
     const human=plan.characters.find(c=>c.id===spec.id);
     const hand=spec.hand??'R', flip=spec.flip??1;
     const move=['walk','run'].includes(spec.action)?motion.locomotion(t,{from:spec.from??spec.x+100,to:spec.x,y:spec.y,
@@ -64,16 +64,23 @@ function pairScene(c,plan,shot,t) {
     const turn=spec.action==='turn'?motion.turning(t,{start:0,end,from:flip}):{};
     return [actorPV(human?.look??spec.role??'technician',spec.x,spec.y,spec.s,{flip,...move,...turn,targets,
       gaze:spec.gaze??target,emotion:spec.action==='react'?motion.ramp(t,0,.68):0,pointing:spec.action==='point'?hand:null,time:t}),spec];
-  });
+  };
+  const posed=actors.map(spec=>actorAt(spec,t));
   for(const [actor] of posed)paintActorPV(c,actor);
   c.save();c.translate(0,-62);desk(c);c.restore();
   if(shot.assets?.some(a=>a.id==='dispatch')) {
     const asset=shot.assets.find(a=>a.id==='dispatch');
-    const [actor]=posed.find(([,spec])=>spec.id===asset.attach?.actor)??[];
-    const position=actor?motion.grip([actor.solved.hands[asset.attach.hand]],asset.attach.offset??[-81,85]):
-      asset.position??[552,1130];
-    dispatch(c,...position,asset.scale??.55,asset.angle??-.12);
-    if(actor) paintGripPV(c,actor,asset.attach.hand);
+    const contacts=asset.contacts??(asset.attach?[{at:0,offset:[-82,85],...asset.attach}]:[]);
+    const attached=motion.attachment(t,asset.position??[552,1130],contacts,(id,hand,time)=>{
+      const spec=actors.find(a=>a.id===id);
+      if(!spec)throw new Error(`Missing attachment character ${id}`);
+      return actorAt(spec,time)[0].solved.hands[hand];
+    });
+    dispatch(c,...attached.position,asset.scale??.55,asset.angle??-.12);
+    if(attached.contact) {
+      const holder=posed.find(([,spec])=>spec.id===attached.contact.actor)[0];
+      paintGripPV(c,holder,attached.contact.hand);
+    }
   }
   foreground(c);
   if(isDecision)return;

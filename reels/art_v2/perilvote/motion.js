@@ -50,7 +50,7 @@ const ReelsMotion = (() => {
     const arms={},legs={},hands={},ankles={};
     for(const hand of HANDS) {
       const k=side(hand);
-      const handTarget=targets[hand]?local(root,targets[hand]):[k*.132,-.279+Math.abs(gait*k)*.043];
+      const handTarget=targets[hand]?local(root,targets[hand]):[k*.132+gait*k*.048,-.279+Math.abs(gait)*.045];
       const footTarget=feet[hand]?local(root,feet[hand]):[k*.088,0];
       arms[hand]=chain(shoulder(hand),handTarget,ARM,k);
       legs[hand]=chain(hip(hand),footTarget,LEG,k,{min:3,max:137});
@@ -76,6 +76,9 @@ const ReelsMotion = (() => {
     const count=Math.max(2,2*Math.ceil(Math.abs(to-from)/(2*s*strideLimit)));
     const rootX=mix(from,to,u);
     const feet={},planted={};
+    const substep=(u*count)%1;
+    const flight=mode==='run'&&u>0&&u<1&&substep>.32&&substep<.63
+      ? .027*s*Math.sin(Math.PI*(substep-.32)/.31)**2 : 0;
     for(const hand of HANDS) {
       const lane=side(hand)*flip*.072*s;
       let anchor=from+lane, lift=0, contact=true;
@@ -89,11 +92,11 @@ const ReelsMotion = (() => {
         lift=(mode==='run'?.088:.051)*s*Math.sin(Math.PI*phase)**2;
         contact=false; break;
       }
-      feet[hand]=[anchor,y-lift];
-      planted[hand]=contact;
+      feet[hand]=[anchor,y-Math.max(lift,flight)];
+      planted[hand]=contact&&flight===0;
     }
     const gaitEnvelope=ramp(u,0,.1)*(1-ramp(u,.9,1));
-    return {x:rootX,y:y+s*(.072+.016*Math.sin(u*count*Math.PI)**2*gaitEnvelope),s,flip,feet,planted,
+    return {x:rootX,y:y+s*(.072+.016*Math.sin(u*count*Math.PI)**2*gaitEnvelope)-flight*.72,s,flip,feet,planted,
       gait:Math.sin(u*count*Math.PI)*gaitEnvelope,lean:(mode==='run'?.10:.045)*gaitEnvelope};
   }
 
@@ -119,6 +122,15 @@ const ReelsMotion = (() => {
     const center=hands.reduce((p,h)=>[p[0]+h[0]/hands.length,p[1]+h[1]/hands.length],[0,0]);
     return [center[0]+offset[0],center[1]+offset[1]];
   }
-  return {ARM,LEG,HANDS,shoulder,hip,clamp,mix,smooth,ramp,blend,world,local,chain,inReach,pose,locomotion,turning,action,grip};
+  // Socket tracks are resolved at absolute clip time. Releasing a prop
+  // keeps the last contact transform, including on an out-of-order seek.
+  function attachment(t,position,contacts,sampleWrist) {
+    const active=contacts.findLast(c=>t>=c.at);
+    if(!active)return {position,contact:null};
+    const ended=active.releaseAt!=null&&t>=active.releaseAt;
+    const wrist=sampleWrist(active.actor,active.hand,ended?active.releaseAt:t);
+    return {position:grip([wrist],active.offset??[0,0]),contact:ended?null:active};
+  }
+  return {ARM,LEG,HANDS,shoulder,hip,clamp,mix,smooth,ramp,blend,world,local,chain,inReach,pose,locomotion,turning,action,grip,attachment};
 })();
 globalThis.ReelsMotion=ReelsMotion;

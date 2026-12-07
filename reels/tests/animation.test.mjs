@@ -1,7 +1,7 @@
 import '../../reels/art_v2/perilvote/motion.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-const {pose,world,local,shoulder,hip,ARM,LEG,HANDS,action,locomotion,turning,grip,inReach}=globalThis.ReelsMotion;
+const {pose,world,local,shoulder,hip,ARM,LEG,HANDS,action,locomotion,turning,grip,inReach,attachment}=globalThis.ReelsMotion;
 const delta=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b,tolerance=1e-6)=>assert.ok(delta(a,b)<tolerance,`${a} vs ${b}`);
 const root={x:510,y:1260,s:675,lean:.06};
@@ -82,4 +82,19 @@ test('a transferred or carried object has one continuous attachment',()=>{
     if(p)close(prop,p,.5);
     p=prop;
   }
+});
+
+test('attachment changes hands, then a released object remains at the measured release pose',()=>{
+  const contacts=[
+    {at:.5,actor:'tech',hand:'L',offset:[0,40]},
+    {at:1,releaseAt:1.75,actor:'officer',hand:'R',offset:[0,40]}
+  ];
+  const sample=(id,hand,t)=>[400+100*t,900];
+  const seek=t=>attachment(t,[410,940],contacts,sample);
+  close(seek(.1).position,[410,940]);
+  close(seek(1).position,[500,940]);
+  close(seek(.9999999).position,seek(1).position,1e-4);
+  close(seek(2).position,[575,940]);
+  assert.equal(seek(2).contact,null);
+  assert.deepEqual(seek(1.23),seek(1.23));
 });
