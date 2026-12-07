@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "source_snapshot": "754f217a74ea75beaadaa351351c44186bc923d2",
+  "authoritative_references": {
+    "master_spec": {"file": "REELS_MASTER_SPEC.md", "state": "missing"},
+    "whyomaly": {"version": "Whyomaly V7 — Science Beyond Belief", "state": "unavailable"},
+    "clue_after_dark": {"version": "Clue After Dark Thriller V3 — Perfect Loop + Hidden Clues", "state": "unavailable"},
+    "perilvote": {"version": "Perilvote V3 — Interactive Dilemmas", "state": "unavailable"},
+    "retention": {"version": "Retention Engine V1", "state": "unavailable"},
+    "approved_soundtracks_and_benchmarks": {"state": "unavailable"},
+    "historical_inventory": {"state": "partial", "scope": "repository scripts, staged Perilvote 51–60 and checked-in examples"},
+    "publisher_schema": {"state": "unverified"}
+  },
+  "known_corrections": [
+    {"id": "PV-IK-001", "baseline": "df42066cd7b1c2e5039433f622c5b817c0212a0f", "fix": "30d5fafc2dcfe51335f2e5f56eae09c9179ec9a0", "invariant": "Solve canonical shoulder chains once and reuse the world-transformed wrist for layers, sleeves and grips."},
+    {"id": "PV-VOTE-002", "invariant": "Use measured equal multiline cards with exactly three choices and preserve the supplied option text."},
+    {"id": "CAD-END-001", "invariant": "Resolve the standalone thriller in its own episode. A visual loop may follow the resolution."}
+  ],
+  "approved_benchmarks": []
+}

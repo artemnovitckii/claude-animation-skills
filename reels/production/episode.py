@@ -91,9 +91,9 @@ def validate(data):
             raise ValueError("Perilvote requires a decision question of up to 105 characters")
         choices = vote.get("choices")
         if not isinstance(choices, list) or len(choices) != 3 or any(
-            not isinstance(v, str) or not 1 <= len(v.strip()) <= 38 for v in choices
+            not isinstance(v, str) or not v.strip() for v in choices
         ) or len({v.strip().casefold() for v in choices}) != 3:
-            raise ValueError("Perilvote requires exactly three distinct choices, each at most 38 characters")
+            raise ValueError("Perilvote requires exactly three distinct nonempty choices")
         if data.get("duration", 15) <= 7:
             raise ValueError("Perilvote requires time for the story before the seven-second decision")
     problems = findings(data)

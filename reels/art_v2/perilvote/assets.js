@@ -120,16 +120,18 @@ function vote(c,{context,question,choices}) {
   const size=question.length>2?42:53;
   question.forEach((s,i)=>type(c,s,112,(question.length>2?852:882)+i*(size+6),size,{font:'Inter Tight',outline:6}));
   line(c,112,978,968,978,2,'#5f626b');
-  c.save();c.font='700 37px Inter, sans-serif';
-  const maxWidth=Math.max(...choices.map(s=>c.measureText(s).width));c.restore();
-  const choiceSize=Math.min(37,Math.floor(708*37/maxWidth));
+  const layout=choiceCards(c,choices,706);
+  const height=Math.max(78,Math.ceil(layout.rows*layout.leading+20));
   choices.forEach((s,i)=>{
-    const y=1034+i*105;
-    panel(c,112,y-39,856,82,'#1e2026','#555761',4);
-    type(c,'ABC'[i],154,y,34,{font:'Mono',color:'#FF8178'});
-    type(c,s,224,y,choiceSize);
+    const top=992+i*(height+10);
+    panel(c,112,top,856,height,'#1e2026','#555761',4);
+    type(c,'ABC'[i],154,top+height/2,34,{font:'Mono',color:'#FF8178'});
+    layout.lines[i].forEach((row,j)=>{
+      const y=top+height/2+(j-(layout.lines[i].length-1)/2)*layout.leading;
+      type(c,row,224,y,layout.px);
+    });
   });
-  type(c,'Vote A, B or C and explain why.',112,1394,32,{color:'#d8d8d4',outline:3});
+  type(c,'Vote A, B or C and explain why.',112,Math.max(1394,992+3*(height+10)+23),32,{color:'#d8d8d4',outline:3});
 }
 
 function voteLines(c,question) {
@@ -141,4 +143,38 @@ function voteLines(c,question) {
     else lines[lines.length-1]=candidate;
   }
   c.restore();return lines;
+}
+
+function choiceCards(c,choices,width) {
+  function wrap(text) {
+    // Keep every non-breaking grapheme, even in a single long token.
+    const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+    const rows=[];
+    for(const paragraph of text.split(/\r?\n/)){
+      let line='';
+      for(const token of paragraph.match(/\S+|[^\S\n]+/g)??[]){
+        if(line.trim()&&c.measureText(line+token).width>width){
+          rows.push(line.trimEnd());line='';
+        }
+        if(c.measureText(token).width>width){
+          for(const {segment} of graphemes.segment(token)){
+            if(line&&c.measureText(line+segment).width>width){rows.push(line);line='';}
+            line+=segment;
+          }
+        } else if(line||token.trim())line+=token;
+      }
+      rows.push(line.trimEnd());
+    }
+    return rows;
+  }
+  c.save();
+  for(let px=37;px>=25;px--){
+    const leading=Math.ceil(px*1.16);
+    c.font=`700 ${px}px Inter, sans-serif`;
+    const lines=choices.map(wrap);
+    const rows=Math.max(...lines.map(x=>x.length));
+    if((rows*leading+30)*3<=440){c.restore();return {lines,rows,px,leading};}
+  }
+  c.restore();
+  throw new Error('Voting text exceeds the readable area even with multiline wrapping. Preserve the original choices and review the composition.');
 }

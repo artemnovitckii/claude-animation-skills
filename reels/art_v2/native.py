@@ -99,7 +99,12 @@ def stage(brand, work, duration, *, plan=None, variant=None):
     if plan or variant == "rig":
         document = replace(read(html), '<script src="shots.js">', '<script src="scene_player.js"></script><script src="shots.js">')
         html.write_text(inject_plan(document, plan) if plan else document)
-    if plan:
+    if plan and plan.get("native_compiler") == "perilvote_production_v1":
+        doc = read(html)
+        doc = replace(doc, '<script src="shots.js"></script>',
+                      '<script src="production_sets.js"></script><script src="production_props.js"></script><script src="production_scene.js"></script>')
+        html.write_text(doc)
+    elif plan:
         (web / "shots.js").write_text("const SHOTS=sceneShots(window.REELS_PLAN);\n")
     if variant == "rig":
         shutil.copyfile(source / "rig_demo.js", web / "shots.js")
