@@ -48,6 +48,8 @@ jobs:
           node-version: '22'
       - name: Set up native Canvas renderer
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
           npm ci --prefix kit
           cd kit
           npx playwright install --with-deps chromium
@@ -103,6 +105,8 @@ jobs:
           node-version: '22'
       - name: Set up original engines
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
           bash kit/setup.sh
           cd kit
           npx playwright install-deps chromium
