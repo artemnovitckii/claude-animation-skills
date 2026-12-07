@@ -14,7 +14,7 @@ CUES = {
     "whyomaly": [(1.05, "relay"), (1.8, "tick"), (2.9, "tick"), (4.75, "glass")],
     "clue_after_dark": [(1.02, "step"), (2.67, "step"), (3.51, "step"), (4.78, "metal"),
                        (6.50, "hinge"), (7.12, "hinge"), (8.02, "motor")],
-    "perilvote": [(1.78, "relay"), (3.50, "metal"), (5.71, "relay"), (7.98, "tick")],
+    "perilvote": [(0.08, "relay"), (0.25, "step"), (0.63, "step"), (1.01, "step"), (3.08, "motor"), (4.97, "metal"), (6.48, "tick"), (8.85, "relay")],
 }
 # frequency, decay, partial ratios. These are pitched sources throughout.
 VOICES = {

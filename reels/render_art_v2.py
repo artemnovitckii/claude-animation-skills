@@ -18,7 +18,7 @@ from art_v2 import audio, native
 BRANDS = {
     "whyomaly": ("Whyomaly", 8, [.65, 2.25, 2.90, 4.31, 6.2]),
     "clue_after_dark": ("Clue_After_Dark", 10, [1.25, 3.7, 5.51, 7.57, 9.16]),
-    "perilvote": ("Perilvote", 15, [1.1, 4.4, 6.3, 8.0, 14.6]),
+    "perilvote": ("Perilvote", 17, [0.8, 2.2, 3.9, 5.2, 7.1, 9.1, 10.1, 16.7]),
 }
 
 
