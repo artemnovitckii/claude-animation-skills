@@ -72,14 +72,20 @@ def main():
     render(a.brand,work,raw)
     audio(a.brand,out,DURS[a.brand])
     final=out/(a.brand+"_ART_TEST.mp4")
-    run("ffmpeg","-v","error","-y","-i",raw,"-i",out/"music.wav","-i",out/"effects.wav","-filter_complex","[1:a][2:a]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9[a]","-map","0:v:0","-map","[a]","-c:v","libx264","-preset","fast","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-ar","48000","-shortest","-movflags","+faststart",final)
+    run("ffmpeg","-v","error","-y","-i",raw,"-i",out/"music.wav","-i",out/"effects.wav","-filter_complex","[1:a][2:a]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9[a]","-map","0:v:0","-map","[a]","-vf","scale=1080:1920:in_range=auto:out_range=tv,setsar=1,format=yuv420p","-color_range","tv","-c:v","libx264","-preset","fast","-crf","18","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-ar","48000","-shortest","-movflags","+faststart",final)
     run("ffmpeg","-v","error","-xerror","-i",final,"-f","null","-")
     probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(final)]))
     streams=probe["streams"];v=next(s for s in streams if s["codec_type"]=="video");au=next(s for s in streams if s["codec_type"]=="audio")
-    assert v["width"]*16==v["height"]*9 and v["codec_name"]=="h264" and v["pix_fmt"]=="yuv420p"
-    assert au["codec_name"]=="aac" and int(au["sample_rate"])==48000
-    assert abs(float(probe["format"]["duration"])-DURS[a.brand])<.25
     (out/"ffprobe.json").write_text(json.dumps(probe,indent=2))
+    print("Final video:", json.dumps({k:v.get(k) for k in ("width","height","codec_name","pix_fmt","color_range","sample_aspect_ratio")}), flush=True)
+    print("Final audio:", json.dumps({k:au.get(k) for k in ("codec_name","sample_rate","channels")}), flush=True)
+    assert (v["width"],v["height"])==(1080,1920), f"Invalid dimensions: {v['width']}x{v['height']}"
+    assert v["codec_name"]=="h264", f"Invalid codec: {v['codec_name']}"
+    assert v["pix_fmt"]=="yuv420p", f"Invalid pixel format: {v['pix_fmt']}"
+    assert v.get("color_range")=="tv", f"Invalid color range: {v.get('color_range')}"
+    assert v.get("sample_aspect_ratio")=="1:1", f"Invalid sample aspect ratio: {v.get('sample_aspect_ratio')}"
+    assert au["codec_name"]=="aac" and int(au["sample_rate"])==48000, f"Invalid audio stream: {au}"
+    assert abs(float(probe["format"]["duration"])-DURS[a.brand])<.25, f"Unexpected duration: {probe['format']['duration']}"
     anim.sheet(final,out/"contact-sheet.jpg",4 if a.brand!="perilvote" else 6)
     for t in ([.7,2.8,4.4] if a.brand!="perilvote" else [1,3.5,6,10]):
         anim.still(final,t,out/("frame-%04d.jpg"%int(t*100)))
