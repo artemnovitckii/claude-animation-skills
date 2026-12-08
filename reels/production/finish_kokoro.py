@@ -137,10 +137,9 @@ def retime(source,old_scene,starts,duration,dest):
     return {**old_scene,"duration":duration,"shots":retimed},cues
 
 def mix(video,dest,duration):
-    # Materialize the padded narration before branching it into the mixer.
-    # Streaming apad/asplit into sidechaincompress can end the first amix
-    # input early; PV51 reproduced 44.849 s from a 46 s source mix.
-    # Do not pad the final mixed audio with silence or weaken validation.
+    # Both original and materialized-padded streaming sidechain graphs can
+    # truncate the *music* at EOF even when the mixed sample count is exact.
+    # Use a full-length RMS ducking envelope; do not pad away a music dropout.
     master=dest/"voiced-clean.mp4"
     samples=round(duration*48000)
     def require_samples(path):
@@ -156,20 +155,40 @@ def mix(video,dest,duration):
            f"aresample=48000,aformat=channel_layouts=stereo,acompressor=threshold=.10:ratio=3:attack=5:release=100:makeup=1.4,apad=whole_len={samples},atrim=end_sample={samples}",
            "-c:a","pcm_f32le",padded)
         require_samples(padded)
-        graph=("[0:a]volume=.38[m];[1:a]volume=.8[e];[2:a]asplit=2[v][side];"
-               "[m][side]sidechaincompress=threshold=.035:ratio=3:attack=20:release=260[duck];"
-               "[duck][e][v]amix=inputs=3:duration=longest:normalize=0[a]")
-        ff("-v","error","-y","-i",dest/"music.wav","-i",dest/"effects.wav","-i",padded,
-           "-filter_complex",graph,"-map","[a]","-c:a","pcm_f32le",mixed)
+        music,_=sf.read(dest/"music.wav",dtype="float32",always_2d=True)
+        effects,_=sf.read(dest/"effects.wav",dtype="float32",always_2d=True)
+        narration,_=sf.read(padded,dtype="float32",always_2d=True)
+        block=480
+        levels=np.sqrt(np.mean(narration.reshape(-1,block,2)**2,axis=(1,2)))
+        target_gain=np.minimum(1.,(.035/np.maximum(levels,1e-8))**(2/3))
+        gain=np.empty(len(target_gain),dtype=np.float32)
+        previous=1.
+        for i,target in enumerate(target_gain):
+            alpha=math.exp(-.01/(.020 if target<previous else .260))
+            previous=alpha*previous+(1-alpha)*float(target)
+            gain[i]=previous
+        envelope=np.interp(np.arange(samples),np.arange(len(gain))*block,gain).astype(np.float32)
+        signal=.38*music*envelope[:,None]+.8*effects+narration
+        sf.write(mixed,signal,48000,subtype="FLOAT")
         require_samples(mixed)
-        # Additional AAC headroom: final decoded peak must still be <= -1 dBTP.
-        target="loudnorm=I=-14:TP=-2.3:LRA=9"
-        dry=loudnorm(ff("-i",mixed,"-af",target+":print_format=json","-f","null","-",capture=True).stderr)
-        measured=":".join(f"{key}={dry[src]}" for key,src in {"measured_I":"input_i","measured_TP":"input_tp","measured_LRA":"input_lra","measured_thresh":"input_thresh","offset":"target_offset"}.items())
-        report(dest/"mix-analysis.json",dry)
-        ff("-v","error","-y","-i",video,"-i",mixed,"-af",f"{target}:{measured}:linear=true",
-           "-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","192k","-ar",48000,"-ac",2,
-           "-t",duration,"-movflags","+faststart",master)
+        # Recheck the decoded AAC output; the normalization limiter alone is
+        # not a guarantee of the encoded true peak. Never weaken the gate.
+        encoded=Path(directory)/"normalized.m4a"
+        for peak in (-2.3,-3,-4):
+            target=f"loudnorm=I=-14:TP={peak}:LRA=9"
+            dry=loudnorm(ff("-i",mixed,"-af",target+":print_format=json","-f","null","-",capture=True).stderr)
+            measured=":".join(f"{key}={dry[src]}" for key,src in {"measured_I":"input_i","measured_TP":"input_tp","measured_LRA":"input_lra","measured_thresh":"input_thresh","offset":"target_offset"}.items())
+            ff("-v","error","-y","-i",mixed,"-af",f"{target}:{measured}:linear=true",
+               "-c:a","aac","-b:a","192k","-ar",48000,"-ac",2,"-t",duration,encoded)
+            decoded=loudnorm(ff("-i",encoded,"-af","loudnorm=print_format=json","-f","null","-",capture=True).stderr)
+            if abs(float(decoded["input_i"])+14)<=.65 and float(decoded["input_tp"])<=-1:
+                break
+        else:
+            raise ValueError(f"Encoded audio cannot satisfy loudness and peak: {decoded}")
+        report(dest/"mix-analysis.json",{"first_pass":dry,"encoded_audio":decoded,"target_peak":peak,
+            "source_audio_samples":samples,"ducking":"full-length RMS envelope"})
+        ff("-v","error","-y","-i",video,"-i",encoded,"-map","0:v:0","-map","1:a:0",
+           "-c","copy","-movflags","+faststart",master)
     return master
 
 def main():
