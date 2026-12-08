@@ -1,6 +1,6 @@
 # Native Reels batch review
 
-The reported reversed elbow in episode 51 was present in these historical exports. Consult the 2026-12-08 production arm correction in `reels/art_v2/VISUAL_QA.md` for the replacement renders.
+The reported reversed elbow in episode 51 was present in these historical exports. [Download the replacement renders](2026-12-08-perilvote-arm-correction.md).
 
 Review edition, compiled 2026-12-08 from the 2026-12-07 production run. Rendered with the Perilvote Canvas engine at repository commit `58c803d`. All deliverables are marked unapproved.
 

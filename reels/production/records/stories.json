@@ -62,8 +62,9 @@
       "video_ids": [
         "PV_51_the_second_sunrise"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107297306",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16146656568",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107297306"
     },
     {
       "story_id": "PV_52_the_dragon_beneath_the_city",
@@ -121,8 +122,9 @@
       "video_ids": [
         "PV_52_the_dragon_beneath_the_city"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16106339670",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16146676619",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16106339670"
     },
     {
       "story_id": "PV_53_the_broadcast",
@@ -185,8 +187,9 @@
       "video_ids": [
         "PV_53_the_broadcast"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16109617897",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16147246422",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16109617897"
     },
     {
       "story_id": "PV_54_the_crown_of_obedience",
@@ -248,8 +251,9 @@
       "video_ids": [
         "PV_54_the_crown_of_obedience"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16106543994",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16145878315",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16106543994"
     },
     {
       "story_id": "PV_55_the_passenger_who_cannot_land",
@@ -308,8 +312,9 @@
       "video_ids": [
         "PV_55_the_passenger_who_cannot_land"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107008550",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16146319943",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107008550"
     },
     {
       "story_id": "PV_56_the_city_of_borrowed_luck",
@@ -368,8 +373,9 @@
       "video_ids": [
         "PV_56_the_city_of_borrowed_luck"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107991496",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16145908621",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107991496"
     },
     {
       "story_id": "PV_57_the_match_you_must_lose",
@@ -431,8 +437,9 @@
       "video_ids": [
         "PV_57_the_match_you_must_lose"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108258609",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16147092447",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108258609"
     },
     {
       "story_id": "PV_58_the_last_seed",
@@ -490,8 +497,9 @@
       "video_ids": [
         "PV_58_the_last_seed"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107879167",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16147635092",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107879167"
     },
     {
       "story_id": "PV_59_the_soldier_who_remembers_tomorrow",
@@ -550,8 +558,9 @@
       "video_ids": [
         "PV_59_the_soldier_who_remembers_tomorrow"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108462071",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16145989132",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108462071"
     },
     {
       "story_id": "PV_60_the_hotel_for_the_dead",
@@ -610,8 +619,9 @@
       "video_ids": [
         "PV_60_the_hotel_for_the_dead"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16109791884",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16147420728",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16109791884"
     },
     {
       "story_id": "drill-wing",
@@ -745,8 +755,9 @@
       "video_ids": [
         "AUTO-perilvote-a-voice-from-tomorrow"
       ],
-      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108012553",
-      "workflow_run": "47926427047"
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/48013529251/artifacts/16147093299",
+      "workflow_run": 48013529251,
+      "superseded_review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108012553"
     }
   ]
 }
