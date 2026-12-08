@@ -353,3 +353,48 @@ productionSet=function(c,t,world){
   }
   previousProductionSet(c,t,world);pvNewSet(c,t,world);
 };
+
+
+// Story-specific sets for PV 91–110. Shared world coordinates, neutral steel palette.
+const pvPriorSet91=productionSet;
+function pv91Water(c,t,y=1060){facet(c,[[0,y-70],[1080,y-110],[1080,1920],[0,1920]],'#3a3f47');for(let j=0;j<12;j++){let yy=y+j*68;for(let i=0;i<8;i++){let x=i*150-50;line(c,x,yy+7*Math.sin(t*.8+i+j),x+100,yy-7+7*Math.sin(t*.8+i+j),2+j*.25,'#747a84');}}}
+function pv91Mountains(c,t){for(let row=0;row<3;row++){for(let i=0;i<6;i++){let x=i*240-90,y=600+row*100;facet(c,[[x-180,y+310],[x+40,y-130+(i%3)*95],[x+225,y+310]],['#4a4e56','#393d45','#2c3037'][row]);facet(c,[[x+40,y-130+(i%3)*95],[x+225,y+310],[x+92,y+310]],'#252930');}}}
+function pv91StoneBridge(c,x,y,s,t,scaffold=false){c.save();c.translate(x,y);c.scale(s,s);facet(c,[[-310,-95],[310,-95],[330,-54],[-330,-54]],'#9a9da0');box(c,-320,-54,640,52,'#90949a','#555a61','#2a2c32',14);for(let i=0;i<3;i++){let xx=-245+i*245;box(c,xx-36,-4,72,177,'#91969c','#626770','#373a41',12);arch(c,xx-116,-3,233,174,'#343941','#656b74',9);if(scaffold){line(c,xx-99,-45,xx+99,167,6,'#a5a6a4');line(c,xx+99,-45,xx-99,167,6,'#a5a6a4');}}for(let i=0;i<14;i++){let xx=-303+i*46;line(c,xx,-56,xx,-112,7,'#858a91');}line(c,-310,-112,310,-112,9,'#92969b');c.restore();}
+function pv91Shelf(c,x,y,t){for(let i=0;i<4;i++){panel(c,x,y+i*105,230,92,'#24272d','#777d87',5);for(let j=0;j<7;j++)box(c,x+10+j*31,y+12+i*105,23,72,'#94989e','#555b64','#2b2e34',6);}}
+function pv91Dome(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);arch(c,-130,-128,260,190,'#444a52','#a4a8aa',10);for(let i=0;i<5;i++)line(c,-102+i*50,-3,-102+i*50,62,4,'#7f8790');panel(c,-139,61,278,34,'#666c74','#24282c',5);c.restore();}
+function pv91River(c,t){facet(c,[[0,1030],[1080,1030],[1080,1920],[0,1920]],'#41464d');let offset=Math.sin(t*.5)*95;let a=[],b=[];for(let i=0;i<=12;i++){let y=970+i*82,x=540+offset*(i/12)+130*Math.sin(i*.48+t*.33);a.push([x-33-i*9,y]);b.push([x+33+i*9,y]);}facet(c,[...a,...b.reverse()],'#7a8089');for(let i=0;i<5;i++)pvHouse(c,90+i*220,978,.57);}
+function pv91Set(c,t,w){
+ const f=w.feature;
+ if(['spirit_bridge','bridge_underpass','bridge_works','rescue_harbor','river_village','river_valley','mountain_pass','mountain_mine','giant_village','enemy_village','burned_fields','medieval_square','memorial_square','lunar_surface'].includes(f)){
+  if(f!=='lunar_surface')pv91Mountains(c,t);
+  if(['spirit_bridge','bridge_underpass','bridge_works'].includes(f)){pv91Water(c,t);if(f==='bridge_underpass')pv91StoneBridge(c,540,705,1.9,t);else pv91StoneBridge(c,540,870,1.42,t,f==='bridge_works');for(let i=0;i<4;i++)pvHouse(c,75+i*286,780,.47);return;}
+  if(f==='rescue_harbor'){pv91Water(c,t,930);facet(c,[[0,875],[312,888],[460,1100],[0,1350]],'#30333a');line(c,0,886,312,888,12,'#8e929a');return;}
+  if(f==='river_village'||f==='river_valley'){pv91River(c,t);return;}
+  if(f==='lunar_surface'){circle(c,792,430,105);fillStroke(c,'#90959b',4,'#343840');for(let i=0;i<6;i++){let x=730+i*21,y=380+(i%3)*44;ellipse(c,x,y,18,11,.4);fillStroke(c,'#676e77',0);}facet(c,[[0,940],[1080,900],[1080,1920],[0,1920]],'#474c54');for(let i=0;i<7;i++)ellipse(c,55+i*178,1100+(i%3)*124,76,21,.1),fillStroke(c,'#343840',3,'#696e76');return;}
+  if(f==='mountain_mine'){arch(c,355,591,370,425,'#15171a','#777d87',22);line(c,488,1003,370,1920,12,'#71757c');line(c,590,1003,813,1920,12,'#71757c');return;}
+  if(f==='medieval_square'){for(let i=0;i<4;i++){pvHouse(c,118+i*277,1004,.91);flagSet(c,118+i*277,720,t+i);}return;}
+  if(f==='giant_village'||f==='enemy_village'){for(let i=0;i<5;i++)pvHouse(c,77+i*239,996,.62);return;}
+  if(f==='burned_fields'){pvFields(c,t);for(let i=0;i<8;i++){let x=i*145;line(c,x,970,x+12,742,14,'#25272c');line(c,x+7,830,x+58,778,7,'#25272c');}return;}
+  if(f==='memorial_square'){for(let i=0;i<4;i++)box(c,100+i*270,946,92,155,'#96999c','#666b73','#383b42',12);return;}
+  return;
+ }
+ if(f==='ancient_archive'||f==='restricted_archive'){for(let i=0;i<3;i++)pv91Shelf(c,165+i*260,454,t);return;}
+ if(f==='silent_factory'||f==='winter_granary'){for(let i=0;i<5;i++){line(c,100+i*220,440,100+i*220,1090,18,'#727780');line(c,100+i*220,530,320+i*220,440,9,'#666b73');}if(f==='winter_granary')for(let i=0;i<4;i++)box(c,165+i*205,912,150,151,'#84888d','#565b62','#34373e',20);return;}
+ if(f==='subterranean_tunnel'){arch(c,169,386,742,808,'#252931','#777d87',20);for(let j=0;j<4;j++)arch(c,219+j*59,470+j*78,642-j*118,674-j*135,'#20232a','#525861',8);return;}
+ if(f==='passenger_ship'){for(let i=0;i<4;i++){let x=120+i*245;arch(c,x,425,193,235,'#14171c','#a5a7aa',9);for(let j=0;j<5;j++)circle(c,x+30+(j*37)%140,472+(j*29)%130,2.1),fillStroke(c,'#f5f5ef',0);}return;}
+ if(f==='lunar_habitat'){for(let i=0;i<3;i++)pv91Dome(c,180+i*360,820,.85);return;}
+ if(['dream_cinema'].includes(f)){panel(c,170,380,740,426,'#262a30','#969a9e',10);for(let row=0;row<3;row++)for(let i=0;i<5;i++)box(c,80+i*215,930+row*120,142,88,'#777d87','#4d5158','#303238',16);return;}
+ if(['debt_lab','dream_lab','ship_medbay','reconstruction_lab'].includes(f)){for(let i=0;i<3;i++){let x=174+i*265;panel(c,x,445,211,240,'#252930','#777d87',5);plot(c,x+14,535,182,32,t+i);box(c,x,934,211,96,'#92969d','#535962','#33363d',21);}return;}
+ if(f==='polling_hall'){for(let i=0;i<3;i++){let x=150+i*285;box(c,x,716,202,330,'#777d87','#454951','#292c32',14);panel(c,x+13,733,176,145,'#262a31','#8c929a',4);line(c,x+12,865,x+190,865,8,'#92969b');}return;}
+ if(f==='sacred_temple'){for(let i=0;i<4;i++)arch(c,90+i*259,387,170,637,'#393c44','#777d87',11);return;}
+ if(f==='royal_treasury'){for(let i=0;i<3;i++){arch(c,135+i*275,433,220,490,'#25282e','#747983',13);for(let j=0;j<4;j++)box(c,147+i*275,888-j*64,185,59,'#a6a8a4','#777b80','#43474e',11);}return;}
+ if(f==='clock_workshop'){for(let i=0;i<5;i++)dial(c,150+i*192,565+(i%2)*87,62,t*.1+i);return;}
+ if(f==='medieval_council'){for(let i=0;i<4;i++)arch(c,90+i*259,435,169,502,'#3f424a','#777d87',11);return;}
+ if(f==='evacuation_office'||f==='ship_bridge'||f==='election_office'||f==='broadcast_tower'||f==='debt_office'||f==='dream_office'){for(let i=0;i<3;i++){let x=150+i*285;panel(c,x,425,232,224,'#22262d','#777d87',6);plot(c,x+19,531,194,44,t+i);}return;}
+ if(f==='neighbor_home'||f==='volunteer_home'){pvHouse(c,540,800,.7);return;}
+}
+productionSet=function(c,t,w){
+ const historic=['spirit_bridge','bridge_underpass','bridge_works','medieval_square','enemy_village','giant_village','memorial_square','mountain_pass','mountain_mine','river_valley','river_village'].includes(w.feature);
+ pvPriorSet91(c,t,historic?{...w,family:'landscape'}:w);
+ pv91Set(c,t,w);
+};

@@ -26,7 +26,7 @@ def source_digest(folder):
         h.update(str(p.relative_to(ROOT)).encode()+b"\0"+p.read_bytes()+b"\0")
     return h.hexdigest()
 def get_folder(n):
-    folders=list(BATCH.glob(f"PV_{n}_*"))
+    folders=[p for b in (BATCH,ROOT/"reels/batches/pv_91_100",ROOT/"reels/batches/pv_101_110") for p in b.glob(f"PV_{n}_*")]
     if len(folders)!=1:raise ValueError(f"Unknown or ambiguous episode {n}")
     return folders[0]
 def preflight(folder,out):
