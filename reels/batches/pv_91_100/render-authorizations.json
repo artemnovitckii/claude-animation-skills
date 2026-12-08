@@ -1,0 +1,100 @@
+{
+  "PV_91_the_bridge_of_the_dead": {
+    "preflight_run": 48073253628,
+    "input_digest": "5d42a07df1b11cb21ca6d261e57dbf1f28781958aa1372f73118fff089e78fe9",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Bridge foreground appears to put human and cart on water; duplicate structure."
+    ],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Bridge foreground appears to put human and cart on water; duplicate structure.",
+    "approved": false
+  },
+  "PV_92_the_city_that_must_stay_silent": {
+    "preflight_run": 48073253628,
+    "input_digest": "2b56ff277971583dccbfbebc0d42703867e76e9b00a6e4c80a56cec49285f277",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Simplified vibration creature, crowd, harbor and industrial sets.",
+    "approved": false
+  },
+  "PV_93_the_forgiven_debt": {
+    "preflight_run": 48073253628,
+    "input_digest": "fab6a09899a676b0c9856e63e4ff52bef11be3178375ccd4a6e52b6f49317f2e",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Abstract financial displays and crowd; fictional technology.",
+    "approved": false
+  },
+  "PV_94_the_last_passenger_seat": {
+    "preflight_run": 48073253628,
+    "input_digest": "0b64b1772c8e1ffce7785cc53bd3479a47da4d2271e3880d634bbef2964ce171",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Alien rendered as stylized nonhuman silhouette; transformation is conveyed by a juxtaposition rather than a full morph.",
+    "approved": false
+  },
+  "PV_95_the_factory_of_dreams": {
+    "preflight_run": 48073253628,
+    "input_digest": "5d2a9b77c74285eea28426ea4081f142dc5131adb0613fd4a37b94266cdd13ca",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Dream cinema screen duplicated; sleeping volunteer and standing duplicate need separated identities."
+    ],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Dream cinema screen duplicated; sleeping volunteer and standing duplicate need separated identities.",
+    "approved": false
+  },
+  "PV_96_the_enemys_harvest": {
+    "preflight_run": 48073253628,
+    "input_digest": "a89c03e417773cab277251cafb302cb11d247b12bff5d062122408df4e3127fd",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Symbolic grain and burned crops, simplified medieval staging.",
+    "approved": false
+  },
+  "PV_97_the_clock_that_measures_friendship": {
+    "preflight_run": 48073253628,
+    "input_digest": "53bfea9fc773691ee7f2edd24a7c4a41320c32ddd869039f0fc5bbf2c9db5f5c",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Clock readouts visible; touch is represented by character beside clock rather than detailed contact.",
+    "approved": false
+  },
+  "PV_98_the_city_built_on_a_graveyard": {
+    "preflight_run": 48073253628,
+    "input_digest": "838feae9f6f12f398b2f7a85a151f1da58aa31a5dff1957247d0039416ac2dc8",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Third shot incorrectly uses visibly bound ghost from episode 91."
+    ],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Third shot incorrectly uses visibly bound ghost from episode 91.",
+    "approved": false
+  },
+  "PV_99_the_prisoner_who_bought_the_moon": {
+    "preflight_run": 48073253628,
+    "input_digest": "33b9302e76ae772cd781be5029f185f6c920d522ccd708275511188bb31e1dc9",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Lunar landscape includes a second cratered moon and duplicate miniature domes in habitat."
+    ],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Lunar landscape includes a second cratered moon and duplicate miniature domes in habitat.",
+    "approved": false
+  },
+  "PV_100_the_last_honest_election": {
+    "preflight_run": 48073253628,
+    "input_digest": "1ca6b18f592b2ef52eb499b9a4f48edee973b20414c36ceb2695e7ea66136192",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Actual two sampled frames per shot inspected; candidate review render, not benchmark approval.",
+    "limitations": "Fictional neutral election, symbolic ballot and grain assets. No real candidates.",
+    "approved": false
+  }
+}
