@@ -137,15 +137,39 @@ def retime(source,old_scene,starts,duration,dest):
     return {**old_scene,"duration":duration,"shots":retimed},cues
 
 def mix(video,dest,duration):
-    inputs=["-i",video,"-i",dest/"music.wav","-i",dest/"effects.wav","-i",dest/"voice.wav"]
-    graph=(f"[1:a]volume=.38[m];[2:a]volume=.8[e];[3:a]aresample=48000,aformat=channel_layouts=stereo,acompressor=threshold=.10:ratio=3:attack=5:release=100:makeup=1.4,apad=whole_dur={duration},atrim=duration={duration},asplit=2[v][side];"
-           "[m][side]sidechaincompress=threshold=.035:ratio=3:attack=20:release=260[duck];[duck][e][v]amix=inputs=3:duration=first:normalize=0")
-    target="loudnorm=I=-14:TP=-1.55:LRA=9"
-    dry=loudnorm(ff(*inputs,"-filter_complex",graph+","+target+":print_format=json[a]","-map","[a]","-f","null","-",capture=True).stderr)
-    measured=":".join(f"{key}={dry[src]}" for key,src in {"measured_I":"input_i","measured_TP":"input_tp","measured_LRA":"input_lra","measured_thresh":"input_thresh","offset":"target_offset"}.items())
-    report(dest/"mix-analysis.json",dry)
+    # Materialize the padded narration before branching it into the mixer.
+    # Streaming apad/asplit into sidechaincompress can end the first amix
+    # input early; PV51 reproduced 44.849 s from a 46 s source mix.
+    # Do not pad the final mixed audio with silence or weaken validation.
     master=dest/"voiced-clean.mp4"
-    ff("-v","error","-y","-filter_complex_threads",2,*inputs,"-filter_complex",f"{graph},{target}:{measured}:linear=true[a]","-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar",48000,"-ac",2,"-t",duration,"-movflags","+faststart",master)
+    samples=round(duration*48000)
+    def require_samples(path):
+        with sf.SoundFile(path) as f:
+            if f.samplerate!=48000 or f.channels!=2 or len(f)!=samples:
+                raise ValueError(f"{path.name}: expected {samples} stereo frames at 48 kHz, got {len(f)} frames, {f.channels}ch, {f.samplerate}Hz")
+    require_samples(dest/"music.wav")
+    require_samples(dest/"effects.wav")
+    with tempfile.TemporaryDirectory(prefix="pv-mix-") as directory:
+        padded=Path(directory)/"voice-padded.wav"
+        mixed=Path(directory)/"mixed.wav"
+        ff("-v","error","-y","-i",dest/"voice.wav","-af",
+           f"aresample=48000,aformat=channel_layouts=stereo,acompressor=threshold=.10:ratio=3:attack=5:release=100:makeup=1.4,apad=whole_len={samples},atrim=end_sample={samples}",
+           "-c:a","pcm_f32le",padded)
+        require_samples(padded)
+        graph=("[0:a]volume=.38[m];[1:a]volume=.8[e];[2:a]asplit=2[v][side];"
+               "[m][side]sidechaincompress=threshold=.035:ratio=3:attack=20:release=260[duck];"
+               "[duck][e][v]amix=inputs=3:duration=longest:normalize=0[a]")
+        ff("-v","error","-y","-i",dest/"music.wav","-i",dest/"effects.wav","-i",padded,
+           "-filter_complex",graph,"-map","[a]","-c:a","pcm_f32le",mixed)
+        require_samples(mixed)
+        # Additional AAC headroom: final decoded peak must still be <= -1 dBTP.
+        target="loudnorm=I=-14:TP=-2.3:LRA=9"
+        dry=loudnorm(ff("-i",mixed,"-af",target+":print_format=json","-f","null","-",capture=True).stderr)
+        measured=":".join(f"{key}={dry[src]}" for key,src in {"measured_I":"input_i","measured_TP":"input_tp","measured_LRA":"input_lra","measured_thresh":"input_thresh","offset":"target_offset"}.items())
+        report(dest/"mix-analysis.json",dry)
+        ff("-v","error","-y","-i",video,"-i",mixed,"-af",f"{target}:{measured}:linear=true",
+           "-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","192k","-ar",48000,"-ac",2,
+           "-t",duration,"-movflags","+faststart",master)
     return master
 
 def main():
