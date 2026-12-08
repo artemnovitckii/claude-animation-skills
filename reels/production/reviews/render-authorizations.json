@@ -1,102 +1,113 @@
 {
   "PV_51_the_second_sunrise": {
-    "input_digest": "3f77a82ce06b11c17eca3d80542e63fae841382ebcc8c5b34cf178de788a3ed1",
+    "input_digest": "2d80435996d30dc7b96e16f5194412b6813021f763e5607893aebe9f45527aa2",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Rail carriage angle, animated reversal ring, family photograph and bedside staging."
+      "Rail carriage angle, animated reversal ring, family photograph and bedside staging.",
+      "Fixed the Ward Video and opening photo grip. Checked the lowered elbow and exact phone contact in two positions, plus the wider incoming-call pose."
     ],
     "approved": false
   },
   "PV_52_the_dragon_beneath_the_city": {
-    "input_digest": "9f06c2449bd37908ef15599104ad2e85fc7cd900a2975ea67f2d35d33bc3028a",
+    "input_digest": "4c81d3e85f66aa78692ba9fa68499d12b5c049a4f7ac0cff481e9a1800758898",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Nonhuman dragon profile and opening eye, separate city grid and parchment archive, and full long choice."
+      "Nonhuman dragon profile and opening eye, separate city grid and parchment archive, and full long choice.",
+      "Reviewed forward grip on the vitality console and shutdown control."
     ],
     "approved": false
   },
   "PV_53_the_broadcast": {
-    "input_digest": "168d0a30f9b9f93225bf8f00a51efefcb9ec0872d3ea658dc5ebee5da9ed2f6a",
+    "input_digest": "4b3356b4ed2b7e5b6da37c2cac4d8559e898757e471f70df19ce37a75deb6ebe",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Newsroom edit suite and the distinct detention environment, letter and original-versus-redacted insert."
+      "Newsroom edit suite and the distinct detention environment, letter and original-versus-redacted insert.",
+      "Reviewed the altered family photo and confidential inquiry grip."
     ],
     "approved": false
   },
   "PV_54_the_crown_of_obedience": {
-    "input_digest": "ffa025367f77f378abcb4db23bb99f6717dd754b431e8832ea90426fbc39193d",
+    "input_digest": "3eaebff254a95a29dfd967ddcbbe56eb933a673a4d8305d332a9c3e3c23449ba",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Crown silhouette, rampart depth, royal archives and symbolic binding effects."
+      "Crown silhouette, rampart depth, royal archives and symbolic binding effects.",
+      "Reviewed the two mirrored forward elbows in the oath scene."
     ],
     "approved": false
   },
   "PV_55_the_passenger_who_cannot_land": {
-    "input_digest": "1b8b3bc897d65eb0935bd178cea3c162f929ff8c9ef3deb65e429128c918154f",
+    "input_digest": "1acfc4fc2ed42f7de40742d9634d3be00a9a4bb60de3312234441dc55ecef886",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Separate animated nonhuman support chains, containment bay, bridge and sample images."
+      "Separate animated nonhuman support chains, containment bay, bridge and sample images.",
+      "Reviewed the archived sample grip and wider intercom contact."
     ],
     "approved": false
   },
   "PV_56_the_city_of_borrowed_luck": {
-    "input_digest": "c0f7e47484d8a4c0c2dc1d0342125722e55fa59c9c293d3ca1b9814a83613ab1",
+    "input_digest": "db2c28340b29daceb1d34a2c2d1f698b676dae38955c0fc7fe4b76503fa8dc4e",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Coin contact edge, archive ledger, hospital memory and home reflection."
+      "Coin contact edge, archive ledger, hospital memory and home reflection.",
+      "Reviewed the coin at two rotation widths and the compensation paper grip."
     ],
     "approved": false
   },
   "PV_57_the_match_you_must_lose": {
-    "input_digest": "8dacc463f5911ca873f678a81c7bfdd974a57cf94ed5230caa9127e7c67afce0",
+    "input_digest": "ee1c1824b4a6fe8fd799e07390a93e309bd40400d455a0299ebefbef598ce309",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Arena gate, locker frames, wrapped glove and debt evidence."
+      "Arena gate, locker frames, wrapped glove and debt evidence.",
+      "Reviewed the title belt, private-message phone and debt paper grip."
     ],
     "approved": false
   },
   "PV_58_the_last_seed": {
-    "input_digest": "44cba0ad97b077cb35af0e5cfbafa447cf357d9343991a4dc445d633f978c676",
+    "input_digest": "61e61fc2eeb100db866617f30dcd741875a23a198e9c64f9af5ef09390df3eb7",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Laboratory seed and root inserts, glacier setting, and distinct greenhouse and distribution sets."
+      "Laboratory seed and root inserts, glacier setting, and distinct greenhouse and distribution sets.",
+      "Reviewed the seed and nutrient sample with both jacket treatments."
     ],
     "approved": false
   },
   "PV_59_the_soldier_who_remembers_tomorrow": {
-    "input_digest": "087786e81984bd34b4f942df3fc37c5c499e4b45b0ca88b9eb7b7cee1fbd36ce",
+    "input_digest": "e97e12b38c4e2868e9881f88c64a8b17574983b0ec85a579912c17301eac5543",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Symbolic far battlefield, field quarters, command post and evacuation transport."
+      "Symbolic far battlefield, field quarters, command post and evacuation transport.",
+      "Reviewed the request-denied letter grip and sealed-orders grip."
     ],
     "approved": false
   },
   "PV_60_the_hotel_for_the_dead": {
-    "input_digest": "ac4787ac1e4209d8e5a5e2221b3ecd0df7f8c1187a01a582e709821be489e441",
+    "input_digest": "59173bf6febc31e9151341a5a4d4528ff0be1da9a9ac2791051f0540805493c9",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
-      "Lobby and hall continuity, two clocks, corrected close-up contact, and preserved hotel decision."
+      "Lobby and hall continuity, two clocks, corrected close-up contact, and preserved hotel decision.",
+      "Reviewed the room key and both wrist chains in the handclasp."
     ],
     "approved": false
   },
   "AUTO-perilvote-a-voice-from-tomorrow": {
-    "input_digest": "0c9316625137fa43046b658d611b434b75bcf877da8ac512a480c0dcea5edb3a",
+    "input_digest": "e8d3790f552966a66ebebcf28c69f90b935f499767e5fc614e301b2c8379cfaf",
     "visual_preflight": "pass",
     "critical_defects": [],
     "observed": [
       "Reels rotate inside a bolted housing",
       "Insert arm contacts the original document",
-      "A/B/C wrap equally without clipping"
+      "A/B/C wrap equally without clipping",
+      "Reviewed the close-up original seal and left-facing phone hold."
     ],
     "approved": false,
     "autonomous_selection": [

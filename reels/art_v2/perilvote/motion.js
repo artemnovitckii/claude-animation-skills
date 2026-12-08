@@ -38,12 +38,20 @@ const ReelsMotion = (() => {
     const end=origin.map((v,i)=>v+direction[i]*reach);
     return [origin,joint,end,Math.atan2(end[1]-joint[1],end[0]-joint[0])];
   }
+  // An insert has its own camera framing. Its shoulder is fixed just outside
+  // the image, above the neutral grip. Entering from the other edge mirrors
+  // the chain and the bend together, keeping either elbow below the reach.
+  function closeupArm(grip,{width,entry,neutralGrip=grip}) {
+    const shoulder=[width*(entry<0?-.065:1.065),neutralGrip[1]-width*.095];
+    const scale=magnitude(shoulder.map((v,i)=>v-neutralGrip[i]))/.213;
+    return chain(shoulder,grip,ARM.map(length=>length*scale),entry,{min:15,max:125});
+  }
   const inReach = (root,hand,target) => {
     const d=local(root,target).map((v,i)=>v-shoulder(hand)[i]);
     const r=magnitude(d);
     return r>=.073 && r<=.269;
   };
-  function pose({x,y,s,flip=1,lean=0,profile=1,targets={},feet={},gait=0,gaze,emotion=0}) {
+  function pose({x,y,s,flip=1,lean=0,profile=1,targets={},armBends={},feet={},gait=0,gaze,emotion=0}) {
     if(![x,y,s,lean,profile].every(Number.isFinite)||s<=0||profile<=0||![1,-1].includes(flip))
       throw new Error('Invalid character transform');
     const root={x,y,s,flip,lean,profile};
@@ -52,7 +60,8 @@ const ReelsMotion = (() => {
       const k=side(hand);
       const handTarget=targets[hand]?local(root,targets[hand]):[k*.132+gait*k*.048,-.279+Math.abs(gait)*.045];
       const footTarget=feet[hand]?local(root,feet[hand]):[k*.088,0];
-      arms[hand]=chain(shoulder(hand),handTarget,ARM,k);
+      const bend=armBends[hand];
+      arms[hand]=chain(shoulder(hand),handTarget,ARM,bend===1||bend===-1?bend:k);
       legs[hand]=chain(hip(hand),footTarget,LEG,k,{min:3,max:137});
       hands[hand]=world(root,arms[hand][2]);
       ankles[hand]=world(root,legs[hand][2]);
@@ -146,6 +155,6 @@ const ReelsMotion = (() => {
     const wrist=sampleWrist(active.actor,active.hand,ended?active.releaseAt:t);
     return {position:grip([wrist],active.offset??[0,0]),contact:ended?null:active};
   }
-  return {ARM,LEG,HANDS,shoulder,hip,clamp,mix,smooth,ramp,blend,world,local,chain,inReach,pose,locomotion,turning,action,transitionTarget,grip,attachment};
+  return {ARM,LEG,HANDS,shoulder,hip,clamp,mix,smooth,ramp,blend,world,local,chain,closeupArm,inReach,pose,locomotion,turning,action,transitionTarget,grip,attachment};
 })();
 globalThis.ReelsMotion=ReelsMotion;

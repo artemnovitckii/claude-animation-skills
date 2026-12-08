@@ -1,7 +1,7 @@
 import '../../reels/art_v2/perilvote/motion.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-const {pose,world,local,shoulder,hip,ARM,LEG,HANDS,action,locomotion,turning,grip,inReach,attachment,transitionTarget}=globalThis.ReelsMotion;
+const {pose,world,local,shoulder,hip,ARM,LEG,HANDS,action,locomotion,turning,grip,inReach,attachment,transitionTarget,closeupArm}=globalThis.ReelsMotion;
 const delta=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const close=(a,b,tolerance=1e-6)=>assert.ok(delta(a,b)<tolerance,`${a} vs ${b}`);
 const root={x:510,y:1260,s:675,lean:.06};
@@ -109,5 +109,43 @@ test('a cross-body transition sweeps through the reachable arc instead of flippi
     close(target,wrist);
     if(previous)assert.ok(delta(wrist,previous)<6);
     previous=wrist;
+  }
+});
+
+test('close-up grips retain a lowered elbow, fixed sleeve lengths and exact contact when mirrored',()=>{
+  const width=1080;
+  const mirror=([x,y])=>[width-x,y];
+  const cases=[
+    {neutral:[718.25,1003.7],start:[718.25,1003.7]}, // Ward Video phone edge
+    {neutral:[677.95,951],start:[592.42,951]}, // coin narrowing as it turns
+    {neutral:[556,1032],start:[632,1047]}, // one side of the final handclasp
+  ];
+  for(const {neutral,start} of cases){
+    const [anchor,before,wrist]=closeupArm(start,{width,entry:1,neutralGrip:neutral});
+    assert.ok(anchor[0]>width);
+    for(let i=0;i<=30;i++){
+      const target=start.map((v,k)=>v+(neutral[k]-v)*i/30);
+      const [shoulder,elbow,hand]=closeupArm(target,{width,entry:1,neutralGrip:neutral});
+      const reflected=closeupArm(mirror(target),{width,entry:-1,neutralGrip:mirror(neutral)});
+      close(shoulder,anchor);
+      close(hand,target);
+      assert.ok(elbow[1]>Math.max(shoulder[1],hand[1])+45,`Elbow above the grip: ${elbow}`);
+      assert.ok(hand[0]<elbow[0]&&elbow[0]<shoulder[0]);
+      assert.ok(Math.abs(delta(shoulder,elbow)-delta(anchor,before))<1e-6);
+      assert.ok(Math.abs(delta(elbow,hand)-delta(before,wrist))<1e-6);
+      for(const [k,p] of [shoulder,elbow,hand].entries())close(reflected[k],mirror(p));
+    }
+  }
+});
+
+test('a forward hold can keep the elbow below the shoulder in either orientation',()=>{
+  for(const flip of [1,-1]){
+    const rig={...root,flip};
+    const target=world(rig,[.246,-.484]);
+    const p=pose({...rig,targets:{R:target},armBends:{R:-1}});
+    const [upper,elbow,hand]=p.arms.R.map(point=>Array.isArray(point)?world(rig,point):point);
+    assert.ok(elbow[1]>upper[1]&&elbow[1]>hand[1]);
+    close(hand,target);
+    joints(p.arms,shoulder,ARM,8,149);
   }
 });

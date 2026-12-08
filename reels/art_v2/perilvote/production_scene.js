@@ -33,22 +33,17 @@ function bodyAction(t,duration,kind,x,floor,s,flip,target) {
       feet:{L:[x-flip*.082*s,floor],R:[x+flip*.125*s,floor]},
       targets:{R:target}};
   }
-  const ready=[x+flip*.14*s,floor-.31*s];
+  const ready=[x+flip*.165*s,floor-.31*s];
   const root={x,y:floor,s,flip,lean:.03};
   if(kind==='look'||kind==='react')return {lean:.03};
   if(kind==='hold')return {lean:.03,targets:{R:target}};
   return {lean:.03,targets:{R:motion.action(t,{kind,start:0,end:duration,ready,target,root,hand:'R'})}};
 }
-function insertArm(c,actor,wrist) {
-  const {root,solved}=actor;
-  const points=solved.arms.R.slice(0,3).map(p=>motion.world(root,p));
-  const dx=wrist[0]-points[2][0],dy=wrist[1]-points[2][1];
-  points[0]=[root.flip<0?1150:-80,1090];
-  const elbow=[points[1][0]+dx,points[1][1]+dy];
-  path(c,[points[0],elbow,wrist],false);
-  c.lineCap=c.lineJoin='round';c.lineWidth=69;c.strokeStyle='#141721';c.stroke();
-  c.lineWidth=51;c.strokeStyle=actor.role==='officer'?'#676f7f':'#43363c';c.stroke();
-  circle(c,...wrist,27);fillStroke(c,'#d1cfca',8,'#141721');
+function insertArm(c,role,arm) {
+  c.save();
+  c.scale(W,W);
+  sleeve(c,role,arm.slice(0,3).map(p=>p.map(value=>value/W)));
+  c.restore();
 }
 function standingSet(c,y,macro) {
   const left=macro?-75:125,right=macro?1100:924;
@@ -98,7 +93,7 @@ function productionShot(c,plan,shot,t){
     const action=isVote?'look':asset==='bed'&&!childBed?'reach':asset==='blanket'?'hold':shot.actors[i]?.action??'look';
     const move=bodyAction(t,d,action,x,floor,scale,flip,socket);
     const actor=actorPV(style.role,move.x??x,move.y??floor,scale,{
-      ...move,flip,emotion:visual.intensity*motion.ramp(t,.1,.79),
+      ...move,flip,armBends:move.targets?.R?{R:-1}:undefined,emotion:visual.intensity*motion.ramp(t,.1,.79),
       gaze:[macro?assetX:targetX,assetY-(asset==='alien'?250:52)],
       pointing:action==='point'?'R':null,time:t
     });
@@ -121,10 +116,18 @@ function productionShot(c,plan,shot,t){
     const scale=asset==='alien'?(macro?2.45:wide?1.31:1.55):asset==='dragon_eye'?1.82:propScale;
     const offset=held?contactOffset(asset,t,scale,h.actor.root.flip):[0,0];
     if(held&&!macro)[x,y]=motion.grip([h.actor.solved.hands.R],[-offset[0],-offset[1]]);
+    let arm;
+    if(held&&macro){
+      const neutralOffset=contactOffset(asset,0,scale,h.actor.root.flip);
+      arm=motion.closeupArm([x+offset[0],y+offset[1]],{
+        width:W,entry:-h.actor.root.flip,neutralGrip:[x+neutralOffset[0],y+neutralOffset[1]]
+      });
+      [x,y]=motion.grip([arm[2]],[-offset[0],-offset[1]]);
+    }
     const offsetX=layout==='tracking'&&!held?23*Math.sin(Math.PI*t/d):0;
     productionProp(c,asset,x+offsetX,y,scale,t,label,visual.intensity);
     if(held&&!macro)paintGripPV(c,h.actor,'R');
-    if(held&&macro)insertArm(c,h.actor,[x+offset[0],y+offset[1]]);
+    if(arm)insertArm(c,h.actor.role,arm);
   }
   else if(asset==='hands'&&human[0]&&human[1]){
     const meeting=[545,1032];
@@ -132,8 +135,8 @@ function productionShot(c,plan,shot,t){
     for(let i=0;i<2;i++){
       const flip=i===0?1:-1;
       const wrist=[meeting[0]-flip*(76*(1-contact)+11),meeting[1]+15*(1-contact)];
-      const root=actorPV(human[i].actor.role,i===0?-68:1144,2000,1810,{flip,targets:{R:wrist},gaze:wrist,time:t});
-      insertArm(c,root,root.solved.hands.R);
+      const arm=motion.closeupArm(wrist,{width:W,entry:-flip,neutralGrip:[meeting[0]-flip*11,meeting[1]]});
+      insertArm(c,human[i].actor.role,arm);
     }
     if(contact>.9){ellipse(c,...meeting,24,17,-.16);fillStroke(c,'#d1cfca',5,'#141721');}
   }
