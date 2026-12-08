@@ -1,16 +1,26 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 REELS=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REELS))
 from production import episode
 from production.master_guard import exact_append
 from production.universal import plans, stories
+from produce import digest, render
 
 
 class UniversalProduction(unittest.TestCase):
+    def test_explicit_native_scene_invalidates_old_render_authorization(self):
+        source={"episode_id":"scene-check"}
+        early=digest(source,None,"estimate",{"shots":[{"start":0}]})
+        late=digest(source,None,"estimate",{"shots":[{"start":2}]})
+        self.assertNotEqual(early,late)
+        self.assertNotEqual(early,digest(source,None,"estimate"))
+
     def test_exact_append_uses_original_bytes(self):
         old=b"# authoritative\r\n\r\n\xc3\xa9\n"
         new=old+b"\n## Dated addition\nNew material\n"
@@ -39,6 +49,14 @@ class UniversalProduction(unittest.TestCase):
         self.assertEqual("unlisted_native_asset",plans.requirements(plan)[0]["asset_id"])
         with self.assertRaisesRegex(ValueError,"Missing or incompatible"):
             plans.validate(plan,source)
+        with tempfile.TemporaryDirectory() as root:
+            scene=Path(root)/"scene.json"
+            scene.write_text(json.dumps(plan))
+            out=Path(root)/"out"
+            state=render(out,source,None,SimpleNamespace(scene=scene,timing="estimate"))
+            self.assertEqual("blocked_missing_native_assets",state["stage"])
+            needs=json.loads((out/"asset-creation-requests.json").read_text())
+            self.assertEqual("unlisted_native_asset",needs[0]["asset_id"])
         self.assertTrue(stories.collisions({**source,"episode_id":"renamed"},stories.inventory()))
 
     def test_autonomous_provider_reviews_multiple_candidates_and_creates_native_plan(self):

@@ -9,16 +9,16 @@
       "narration": "You have one chance to undo your daughter's death.\nTen minutes ago, a train derailed.\nAn experimental machine can reverse those ten minutes.\nBut everything that happened during them will be erased.\nThen your wife calls.\nYour son, who has been in a coma for six months, just woke up.\nDoctors can't guarantee it will happen again.\nYou could reverse time and stop the accident.\nOr preserve this moment with your son.\nThe machine also allows a partial reversal, but that might leave your daughter seriously injured.\nThe countdown begins.",
       "central_premise": "You have one chance to undo your daughter's death.",
       "genre": "Science fiction · Emotional dilemma",
-      "subgenre": null,
+      "subgenre": "speculative time reversal",
       "setting": "reversal_lab, rail_disaster, hospital_room",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "near future",
+      "profession": "parent",
+      "relationship": "siblings and parents",
+      "stakes": "two outcomes for the same ten-minute window are in conflict",
+      "conflict": "two outcomes for the same ten-minute window are in conflict",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "full reversal versus partial reversal versus no intervention",
       "characters": [
         {
           "id": "character_1",
@@ -58,8 +58,12 @@
         "Risk a partial reversal."
       ],
       "semantic_fingerprint": "006481f33523c0c93456853228ab6e2fe7b456cf20aff26f31dd27c690523cdd",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_51_the_second_sunrise"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107297306",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_52_the_dragon_beneath_the_city",
@@ -68,16 +72,16 @@
       "narration": "Your city's power station is keeping a dragon unconscious.\nFor centuries, electricity has been generated from its body heat.\nToday, its heartbeat becomes irregular.\nEngineers discover that the extraction process is slowly killing it.\nShutting everything down would allow it to recover.\nBut hospitals, heating systems and emergency services would lose power.\nAn ancient document reveals something worse.\nThe dragon originally agreed to provide energy in exchange for protection.\nYour ancestors gradually increased the extraction without its consent.\nEngineers can reduce consumption, but recovery isn't guaranteed.\nThe dragon opens one eye.",
       "central_premise": "Your city's power station is keeping a dragon unconscious.",
       "genre": "Fantasy · Survival dilemma",
-      "subgenre": null,
+      "subgenre": "fantasy civic ethics",
       "setting": "dragon_vault, city_essential_services, archive_chamber",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "industrial fantasy",
+      "profession": "engineer",
+      "relationship": "city and captive dragon",
+      "stakes": "the city's heat depended on escalating extraction beyond an agreement",
+      "conflict": "the city's heat depended on escalating extraction beyond an agreement",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "end exploitation versus moderated risk versus continuity of public service",
       "characters": [
         {
           "id": "character_1",
@@ -113,8 +117,12 @@
         "Maintain power until alternatives exist."
       ],
       "semantic_fingerprint": "ebcf4970b27168e7c7a4025a9cd7aa54c61afd68c4fd74c124986703aa36ff79",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_52_the_dragon_beneath_the_city"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16106339670",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_53_the_broadcast",
@@ -123,16 +131,16 @@
       "narration": "You have evidence that could bring down your government.\nBut publishing it could get your sister killed.\nYou're an investigative journalist.\nYour source recorded officials illegally imprisoning political opponents.\nYour sister appears in the footage.\nShe's secretly helping prisoners communicate with their families.\nPublishing the original recording would prove everything.\nIt would also reveal her involvement.\nYou could conceal her identity, but the missing footage weakens the evidence.\nAn international organization offers to investigate privately.\nThat could take months, during which more prisoners might disappear.\nYour editor is waiting for permission to publish.",
       "central_premise": "You have evidence that could bring down your government.",
       "genre": "Realistic psychological thriller",
-      "subgenre": null,
+      "subgenre": "press ethics",
       "setting": "newsroom, fictional_detention_recording",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "present",
+      "profession": "journalist",
+      "relationship": "siblings",
+      "stakes": "exonerating evidence can expose a vulnerable witness",
+      "conflict": "exonerating evidence can expose a vulnerable witness",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "original proof versus redacted evidence versus private investigation",
       "characters": [
         {
           "id": "character_1",
@@ -173,8 +181,12 @@
         "Request a confidential investigation."
       ],
       "semantic_fingerprint": "40b828cd788b3843a3b3e7ef18d67331136718f8547d19688e0d562c5fa8ff16",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_53_the_broadcast"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16109617897",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_54_the_crown_of_obedience",
@@ -183,16 +195,16 @@
       "narration": "Every soldier in your kingdom must obey whoever wears the crown.\nToday, you inherit it.\nYou discover that your father's greatest military victories weren't voluntary.\nHis soldiers were magically forced to fight.\nThey couldn't even refuse suicidal orders.\nDestroying the crown would restore their freedom.\nBut an enemy army is approaching, and thousands of exhausted soldiers want to abandon their posts.\nYou could use the crown for one final defense.\nAn ancient ritual could instead transfer its authority to an elected council, although the enchantment would survive.\nYour soldiers are kneeling.\nNot one chose to.",
       "central_premise": "Every soldier in your kingdom must obey whoever wears the crown.",
       "genre": "Dark fantasy · Moral dilemma",
-      "subgenre": null,
+      "subgenre": "fantasy political coercion",
       "setting": "throne_hall, royal_archive, castle_rampart, council_chamber",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "medieval fantasy",
+      "profession": "monarch",
+      "relationship": "ruler and soldiers",
+      "stakes": "an enchanted crown overrides soldiers' autonomy",
+      "conflict": "an enchanted crown overrides soldiers' autonomy",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "destroy compulsion versus emergency use versus transfer authority",
       "characters": [
         {
           "id": "character_1",
@@ -232,8 +244,12 @@
         "Transfer its power to a council."
       ],
       "semantic_fingerprint": "b8aefb31716042d66de56da8130750278af791c82c54d506aeeea1cc3ff2263e",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_54_the_crown_of_obedience"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16106543994",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_55_the_passenger_who_cannot_land",
@@ -242,16 +258,16 @@
       "narration": "Something aboard your spacecraft has learned to speak.\nIt was discovered inside a rock collected from another planet.\nScientists initially believed it was microscopic.\nNow it's the size of a child.\nIt understands your language.\nAnd it's terrified of being destroyed.\nEarth refuses to let your spacecraft land until the organism is eliminated.\nBut your researchers discover that its biology could revolutionize medicine.\nAn orbital laboratory offers to contain it.\nUnfortunately, transferring it carries an unknown contamination risk.\nYou could return it to its original planet, but your crew would spend another eight years in space.\nIt asks whether it's being punished for existing.",
       "central_premise": "Something aboard your spacecraft has learned to speak.",
       "genre": "Science fiction · Biological horror",
-      "subgenre": null,
+      "subgenre": "first contact",
       "setting": "spacecraft_lab, spacecraft_bridge",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "spaceflight future",
+      "profession": "captain",
+      "relationship": "crew and alien passenger",
+      "stakes": "the organism's welfare conflicts with uncertain quarantine risk",
+      "conflict": "the organism's welfare conflicts with uncertain quarantine risk",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "destroy specimen versus containment transfer versus return voyage",
       "characters": [
         {
           "id": "character_1",
@@ -288,8 +304,12 @@
         "Return it to its home planet."
       ],
       "semantic_fingerprint": "462787c9d3a43ab6f4ea15babce631b5889aeb106135e0dc0082829e5b485e33",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_55_the_passenger_who_cannot_land"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107008550",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_56_the_city_of_borrowed_luck",
@@ -298,16 +318,16 @@
       "narration": "Every lucky event in your life has been stolen from someone else.\nYou discover this after winning the lottery.\nAn antique coin you've carried since childhood transfers good fortune to its owner.\nYour financial success.\nYour miraculous recovery from an accident.\nEven your daughter's survival during childbirth.\nSomewhere, other people suffered the opposite fortune.\nDestroying the coin would stop future transfers.\nBut its previous victims would receive nothing.\nReturning their stolen luck requires surrendering the benefits you've accumulated.\nYou could also use your fortune to compensate the people you identify.\nHowever, not every loss can be repaired with money.",
       "central_premise": "Every lucky event in your life has been stolen from someone else.",
       "genre": "Supernatural · Psychological dilemma",
-      "subgenre": null,
+      "subgenre": "supernatural restitution",
       "setting": "apartment, antique_shop, memory_office, memory_hospital",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "present",
+      "profession": "coin owner",
+      "relationship": "parent and child",
+      "stakes": "the owner's gains transferred losses to unknown people",
+      "conflict": "the owner's gains transferred losses to unknown people",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "break mechanism versus surrender benefits versus compensate others",
       "characters": [
         {
           "id": "character_1",
@@ -344,8 +364,12 @@
         "Compensate its victims yourself."
       ],
       "semantic_fingerprint": "dd782ae2b7714f7f7b19bb0114914bf1a450636b0def22c9a941ddff32bd9495",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_56_the_city_of_borrowed_luck"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107991496",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_57_the_match_you_must_lose",
@@ -354,16 +378,16 @@
       "narration": "Winning tonight's championship could destroy your younger brother.\nYou're a professional fighter.\nHours before the final, your brother admits he's accumulated enormous gambling debts.\nHis creditors have forced him to arrange a bet against you.\nIf you win, they'll demand money he cannot repay.\nIf you deliberately lose, you'll betray your supporters and risk your career.\nYou could report everything to investigators.\nBut the championship would probably be suspended, and your brother could face prosecution for his involvement.\nHe tells you he's ready to accept the consequences.\nYour mother doesn't know anything.\nThe arena begins chanting your name.",
       "central_premise": "Winning tonight's championship could destroy your younger brother.",
       "genre": "Realistic psychological dilemma",
-      "subgenre": null,
+      "subgenre": "sports coercion",
       "setting": "arena_tunnel, locker_room, arena_concourse",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "present",
+      "profession": "fighter",
+      "relationship": "brothers",
+      "stakes": "a coerced match result conflicts with family safety and career",
+      "conflict": "a coerced match result conflicts with family safety and career",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "fight honestly versus comply with coercion versus disclose arrangement",
       "characters": [
         {
           "id": "character_1",
@@ -403,8 +427,12 @@
         "Expose the arrangement."
       ],
       "semantic_fingerprint": "6b17ac92a4196192f709c9cc33fbb18b802585f159a8841d3a6faed563145885",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_57_the_match_you_must_lose"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108258609",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_58_the_last_seed",
@@ -413,16 +441,16 @@
       "narration": "A single seed could end world hunger.\nOr destroy agriculture forever.\nYou're studying an ancient plant discovered beneath a glacier.\nIt grows rapidly in extremely poor soil.\nIts fruit contains nearly everything humans need to survive.\nThen researchers discover its roots release chemicals that prevent competing plants from growing nearby.\nReleasing it could save starving communities.\nBut if it spreads uncontrollably, entire ecosystems could disappear.\nContained farms offer a safer alternative, although production would be much slower.\nScientists could modify the plant before distributing it, but that might take years.\nFood reserves in several countries are already running out.",
       "central_premise": "A single seed could end world hunger.",
       "genre": "Science fiction · Environmental dilemma",
-      "subgenre": null,
+      "subgenre": "speculative botanical ethics",
       "setting": "plant_lab, glacier_sample_site, food_distribution, contained_greenhouse",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "near future",
+      "profession": "botanist",
+      "relationship": "researcher and hungry public",
+      "stakes": "a useful plant poses a hypothetical spread risk",
+      "conflict": "a useful plant poses a hypothetical spread risk",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "immediate release versus containment versus research delay",
       "characters": [
         {
           "id": "character_1",
@@ -458,8 +486,12 @@
         "Delay release for genetic research."
       ],
       "semantic_fingerprint": "40cf534550aa796534cb3297035f41644b775b7dc500212ccb36403762de01b2",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_58_the_last_seed"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16107879167",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_59_the_soldier_who_remembers_tomorrow",
@@ -468,16 +500,16 @@
       "narration": "You've already watched every soldier under your command die.\nTomorrow.\nWhenever you fall asleep, you experience the following day's events.\nTonight, you discover that your planned offensive ends in disaster.\nYou request permission to cancel it.\nYour commander refuses.\nThen you remember something from the vision.\nYour soldiers' attack prevents the enemy from reaching a civilian evacuation convoy.\nRetreating would save your troops but expose thousands of families.\nChanging the battle plan might protect both groups, but your prediction only shows what happens under the original orders.\nYour soldiers are preparing their equipment.\nThey trust you completely.",
       "central_premise": "You've already watched every soldier under your command die.",
       "genre": "Supernatural war thriller",
-      "subgenre": null,
+      "subgenre": "supernatural responsibility",
       "setting": "future_vision, field_quarters, command_post, evacuation_staging",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "fictional conflict",
+      "profession": "commander",
+      "relationship": "commander and soldiers",
+      "stakes": "foreknowledge of one outcome makes alternatives uncertain",
+      "conflict": "foreknowledge of one outcome makes alternatives uncertain",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "obey orders versus withdraw versus change an uncertain plan",
       "characters": [
         {
           "id": "character_1",
@@ -514,8 +546,12 @@
         "Change the plan. Risk everyone."
       ],
       "semantic_fingerprint": "7df87b6a51f9b7cc5926fd12f2f1cdaaa149f7ff1b24912fc7972f68a8e04401",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_59_the_soldier_who_remembers_tomorrow"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108462071",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "PV_60_the_hotel_for_the_dead",
@@ -524,16 +560,16 @@
       "narration": "Your dead daughter is waiting inside a hotel room.\nThe receptionist explains that the hotel exists between life and death.\nGuests can remain until someone they love visits them one final time.\nYou open her door.\nShe's exactly as you remember.\nBut she tells you something unexpected.\nShe's been waiting for seventeen years.\nTime inside the hotel moves differently.\nYou could say goodbye and allow her to move on.\nYou could stay with her permanently, leaving your living family behind.\nOr you could postpone the farewell and visit again, knowing she might experience decades of waiting.\nShe takes your hand.",
       "central_premise": "Your dead daughter is waiting inside a hotel room.",
       "genre": "Supernatural horror · Emotional dilemma",
-      "subgenre": null,
+      "subgenre": "afterlife family dilemma",
       "setting": "hotel_corridor, hotel_lobby, hotel_room",
-      "period": null,
-      "profession": null,
-      "relationship": null,
-      "stakes": null,
-      "conflict": null,
+      "period": "fantasy present",
+      "profession": "parent",
+      "relationship": "parent and daughter",
+      "stakes": "a visit may take time away from the living family",
+      "conflict": "a visit may take time away from the living family",
       "scientific_mechanism": null,
       "twist_mechanism": null,
-      "decision_structure": null,
+      "decision_structure": "say farewell versus remain versus risk another delayed reunion",
       "characters": [
         {
           "id": "character_1",
@@ -570,8 +606,12 @@
         "Return to visit her again."
       ],
       "semantic_fingerprint": "c8f347e3bc1b8c1e9edb15983cfb3021e6b6c0b4ea62fbce642a43c89c84e348",
-      "production_status": "staged_external",
-      "video_ids": []
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "PV_60_the_hotel_for_the_dead"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16109791884",
+      "workflow_run": "47926427047"
     },
     {
       "story_id": "drill-wing",
@@ -662,6 +702,51 @@
       "semantic_fingerprint": "9295ddd73c0df7675ecc5fdfaa5c707e598a53c6fab0c50172da8e8109a6a224",
       "production_status": "existing_art_test",
       "video_ids": []
+    },
+    {
+      "story_id": "AUTO-perilvote-a-voice-from-tomorrow",
+      "brand": "perilvote",
+      "title": "A Voice From Tomorrow",
+      "narration": "A sealed archive is already playing tomorrow's confession.\nThe voice is your brother's.\nHis words could clear a woman blamed for a crime.\nA disguised copy protects him, but only the original carries the seal.\nA private examiner could verify it. The hearing starts in an hour.",
+      "central_premise": "A sealed archive holds tomorrow's confession spoken in your brother's voice.",
+      "genre": "speculative mystery",
+      "subgenre": "evidence ethics",
+      "setting": "acoustic archive",
+      "period": "near future",
+      "profession": "sound archivist",
+      "relationship": "siblings",
+      "stakes": "a brother's privacy and another person's exoneration",
+      "conflict": "authentication depends on preserving identifying evidence",
+      "scientific_mechanism": null,
+      "twist_mechanism": "future testimony authenticated by the unbroken archive seal",
+      "decision_structure": "original evidence versus witness privacy versus independent authentication",
+      "characters": [
+        {
+          "id": "archivist",
+          "description": "sound archivist — charcoal civilian coat"
+        },
+        {
+          "id": "examiner",
+          "description": "examiner — work jacket"
+        }
+      ],
+      "revelations": [
+        "the voice is your brother",
+        "the seal records the origin",
+        "verification has a deadline"
+      ],
+      "choices": [
+        "Submit the authenticated original and expose your brother's identity.",
+        "Give the defense an anonymous copy that the court may reject.",
+        "Trust an examiner to verify it privately before the hearing."
+      ],
+      "semantic_fingerprint": "9e10bbe3d28df8d33a3e2d209522bb16f3bf165d84bfd71756755379a834f18d",
+      "production_status": "rendered_review_unapproved",
+      "video_ids": [
+        "AUTO-perilvote-a-voice-from-tomorrow"
+      ],
+      "review_artifact": "https://github.com/cozmin47-cloud/claude-animation-skills/actions/runs/47926427047/artifacts/16108012553",
+      "workflow_run": "47926427047"
     }
   ]
 }

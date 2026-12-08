@@ -49,8 +49,11 @@ def stamp(out,state,name,values=None):
     report(out/"state.json",state)
 
 
-def digest(source,brief,method):
+def digest(source,brief,method,custom_scene=None):
     content=hashlib.sha256(json.dumps([source,brief,method],sort_keys=True).encode())
+    if custom_scene is not None:
+        content.update(b"\0custom-scene\0")
+        content.update(json.dumps(custom_scene,sort_keys=True).encode())
     for directory in (AUTHORING,ROOT/"reels/art_v2"):
         for suffix in ("*.js","*.py","*.json"):
             for path in sorted(directory.rglob(suffix)):
@@ -104,7 +107,10 @@ def emit_asset_request(source,out):
 
 def render(out,source,brief,args,audit=None,original=None,metadata=None):
     out.mkdir(parents=True,exist_ok=True)
-    state=checkpoint(out,digest(source,brief,args.timing),source)
+    supplied_scene=read(args.scene) if args.scene else None
+    if args.scene and not isinstance(supplied_scene,dict):
+        raise ValueError("An explicit scene must be a JSON object")
+    state=checkpoint(out,digest(source,brief,args.timing,supplied_scene),source)
     if state["stage"]=="packaged":
         return state
     if original:
@@ -120,9 +126,21 @@ def render(out,source,brief,args,audit=None,original=None,metadata=None):
         stamp(out,state,"blocked_missing_authored_scene")
         return state
     if args.scene:
-        scene=read(args.scene)
+        scene=supplied_scene
         custom=scene.get("native_compiler")=="perilvote_production_v1"
-        plans.validate(scene,source) if custom else episode.validate_scene(scene,source)
+        if custom:
+            if (scene.get("brand"),scene.get("episode_id"))!=(source["brand"],source["episode_id"]):
+                raise ValueError("Source and executable scene identity must match")
+            if not isinstance(scene.get("shots"),list) or not scene["shots"]:
+                raise ValueError("The executable native scene requires a nonempty shot timeline")
+            needs=plans.requirements(scene)
+            if needs:
+                report(out/"asset-creation-requests.json",needs)
+                stamp(out,state,"blocked_missing_native_assets")
+                return state
+            plans.validate(scene,source)
+        else:
+            episode.validate_scene(scene,source)
     else:
         scene=plans.compile_plan(source,brief)
     word_times=None

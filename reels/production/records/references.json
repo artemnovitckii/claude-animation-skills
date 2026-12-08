@@ -12,7 +12,7 @@
     "publisher_schema": {"state": "unverified"}
   },
   "known_corrections": [
-    {"id": "PV-IK-001", "baseline": "df42066cd7b1c2e5039433f622c5b817c0212a0f", "fix": "30d5fafc2dcfe51335f2e5f56eae09c9179ec9a0", "invariant": "Solve canonical shoulder chains once and reuse the world-transformed wrist for layers, sleeves and grips."},
+    {"id": "PV-IK-001", "baseline": "df42066cd7b1c2e5039433f622c5b817c0212a0f", "fix": "45b24a520453fe078ca209bcc7d44afe1b7a64c4", "invariant": "Solve canonical shoulder chains once and reuse the world-transformed wrist for layers, sleeves and grips."},
     {"id": "PV-VOTE-002", "invariant": "Use measured equal multiline cards with exactly three choices and preserve the supplied option text."},
     {"id": "CAD-END-001", "invariant": "Resolve the standalone thriller in its own episode. A visual loop may follow the resolution."}
   ],
