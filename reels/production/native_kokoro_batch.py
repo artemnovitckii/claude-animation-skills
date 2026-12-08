@@ -104,12 +104,36 @@ def render(folder,out,authorization):
            "final_vote_seconds":7,"duration":duration,"narrator":VOICE,"caption_timing":"Kokoro model token intervals",
            "preflight_review":review,"final_visual":"pending actual encoded-frame inspection","approved":False,
            "soundtrack":"temporary original substitute","publishing":"not attempted"})
+def recheck(folder,out):
+    ep=episode.load(folder/"episode.json")
+    original=read(out/"episode.json")
+    if original["narration"]!=ep["narration"] or original["decision"]!=ep["decision"]:
+        raise ValueError("Source changed; existing Kokoro recording cannot be reused")
+    scene=read(out/"scene.json")
+    plans.validate(scene,ep)
+    duration=scene["duration"]
+    stamps=sorted({round(s["start"]+(s["end"]-s["start"])*f,2) for s in scene["shots"] for f in (.22,.62)})
+    with tempfile.TemporaryDirectory(prefix="pv-recheck-") as directory:
+        work=Path(directory)/"native"
+        worker=native.stage("perilvote",work,duration,plan=scene)
+        native.capture("perilvote",work,worker,stamps,Path(directory)/"unused.mp4",duration)
+        shutil.rmtree(out/"preflight",ignore_errors=True)
+        shutil.copytree(work/"stills",out/"preflight")
+    stills=sorted((out/"preflight").iterdir(),key=lambda p:float(p.stem.split("_")[1]))
+    if len(stills)!=len(stamps):raise ValueError("Recheck frame count mismatch")
+    for p in out.glob("preflight-sheet-*.jpg"):p.unlink()
+    for i in range(0,len(stills),12):sheet(stills[i:i+12],out/f"preflight-sheet-{i//12+1}.jpg")
+    previous=read(out/"preflight.json")
+    report(out/"preflight.json",{**previous,"input_digest":source_digest(folder),
+           "state":"awaiting_actual_visual_review","approved":False,"workflow_run":os.getenv("GITHUB_RUN_ID"),
+           "source_voice_reused":True,"sampled_frames":len(stills)})
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("phase",choices=["preflight","render"]);p.add_argument("--episode",type=int,required=True)
+    p.add_argument("phase",choices=["preflight","recheck","render"]);p.add_argument("--episode",type=int,required=True)
     p.add_argument("--output",type=Path,required=True);p.add_argument("--authorization",type=Path)
     a=p.parse_args();folder=get_folder(a.episode)
     if a.phase=="preflight":preflight(folder,a.output)
+    elif a.phase=="recheck":recheck(folder,a.output)
     else:
         if not a.authorization:raise ValueError("Actual preflight review required")
         render(folder,a.output,a.authorization)

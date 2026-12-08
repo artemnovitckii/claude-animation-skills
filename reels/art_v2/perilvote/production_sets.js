@@ -335,4 +335,21 @@ function pvNewSet(c,t,world){
  if(f==='school_corridor'){for(let i=0;i<5;i++){panel(c,137+i*162,510,141,452,'#494d55','#777d87',4);line(c,154+i*162,580,256+i*162,580,3,'#989aa0');}return;}
  if(f==='wedding_square'||f==='release_yard'||f==='monster_valley')return;
 }
-productionSet=function(c,t,world){previousProductionSet(c,t,world);pvNewSet(c,t,world);};
+productionSet=function(c,t,world){
+  if(world.feature==='wedding_square'){
+    previousProductionSet(c,t,{...world,family:'landscape'});
+    facet(c,[[0,1090],[1080,1070],[1080,1920],[0,1920]],'#383a40');
+    box(c,336,603,410,460,'#777d87','#4d5159','#262931',27);
+    for(let i=0;i<5;i++)box(c,346+i*79,558,47,80,'#8e929a','#575b63','#34373f',11);
+    arch(c,466,810,151,247,'#25272c','#777d87',10);
+    for(const x of [51,849]){
+      box(c,x,757,185,305,'#777d87','#4f535b','#2d3036',17);
+      facet(c,[[x-15,757],[x+92,630],[x+200,757]],'#41454d');
+      arch(c,x+49,838,71,134,'#202329','#777d87',6);
+      flagSet(c,x+92,638,t+x*.01);
+    }
+    for(let i=0;i<10;i++)line(c,0,1130+i*i*9,1080,1130+i*i*9,2,'#51545b');
+    return;
+  }
+  previousProductionSet(c,t,world);pvNewSet(c,t,world);
+};

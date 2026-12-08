@@ -62,6 +62,21 @@ function contactOffset(asset,t,scale,flip) {
   const [x,y]=values[asset]??[130,50];
   return [-flip*x*scale,y*scale];
 }
+// Patient-specific composition: one child in bed, no duplicate standing actor.
+function restingChildPV(c,x,y,s,t,{injured=false,asleep=true}={}){
+  c.save();c.translate(x,y);c.scale(s,s);
+  circle(c,-112,-56,32);fillStroke(c,'#f5f5ef',5,'#101114');
+  if(asleep){
+    line(c,-126,-58,-115,-56,2,'#101114');line(c,-108,-56,-97,-58,2,'#101114');
+  }else{
+    circle(c,-121,-56,2.7);fillStroke(c,'#101114',0);
+    circle(c,-102,-56,2.7);fillStroke(c,'#101114',0);
+  }
+  if(injured){panel(c,-138,-82,52,15,'#bfc2c6','#777d87',4);}
+  line(c,-118,-40,-106,-40,2,'#777d87');
+  panel(c,-78,-79+1.5*Math.sin(t*1.6),225,96,'#777d87','#101114',23);
+  line(c,-51,-61,116,-61,3,'#a4a8ae');c.restore();
+}
 function productionShot(c,plan,shot,t){
   const world=plan.registry.worlds[shot.environment],visual=shot.visual;
   const {layout,asset,label}=visual, isVote=shot.camera.preset==='decision';
@@ -69,6 +84,10 @@ function productionShot(c,plan,shot,t){
   const wide=layout==='wide'||layout==='tracking';
   const macro=!isVote&&(layout==='macro'||layout==='evidence'&&!['bed','dragon','train','bus'].includes(asset));
   const cast=shot.actors.map(x=>plan.characters.find(person=>person.id===x.id)).filter(Boolean);
+  const repairedPatient=['PV_61_','PV_62_','PV_69_'].some(p=>plan.episode_id.startsWith(p));
+  const childPatient=repairedPatient&&cast.some(p=>castStyle(p).child)&&
+    (asset==='sleeping_child'||(asset==='bed'&&['healer_room','hospital_room'].includes(shot.environment)));
+  const patientInBed=childPatient&&asset!=='sleeping_child';
   c.save();
   if(layout==='tracking')c.translate(13*(motion.ramp(t,0,d)-.5),0);
   if(macro){c.translate(-22,-47);c.scale(1.05,1.05);}
@@ -77,19 +96,30 @@ function productionShot(c,plan,shot,t){
 
   const batchWorld=["suburb","sleeping_child","ward_gate","beast_pack","tunnel_beast","wedding_arch","festival_crowd","sim_chair","cell_calendar","door_leaf","family_group","crowded_cells","animal_herd","wildfire","herd_fence","crop_rows","harvester","ad_board","lighthouse","reef_ship","sea_creatures","claw_door","benefits_board","easel","pain_transfer","house_robot","modular_houses"].includes(asset);
   const worldProp=batchWorld||['train','bus','bed','bars','flag','thread'].includes(asset);
-  if(batchWorld)productionProp(c,asset,540,970,1.42,t,label,visual.intensity);
+  if(batchWorld&&asset!=='sleeping_child')productionProp(c,asset,540,970,1.42,t,label,visual.intensity);
+  if(asset==='sleeping_child'){
+    // Existing room has a bed; use the actual bed anchor, not a second bed.
+    restingChildPV(c,630,961,1.58,t,{asleep:true});
+    if(shot.environment==='child_bedroom'){
+      c.save();c.translate(835,440);c.scale(.48,.48);
+      pvNewProp(c,'spy_camera',t,'');c.restore();
+      line(c,835,392,835,340,9,'#777d87');
+    }
+  }else if(patientInBed){
+    restingChildPV(c,630,961,1.58,t,{injured:plan.episode_id.startsWith('PV_62_'),asleep:false});
+  }
   const targetX=visual.side===-1?436:650;
   const assetX=macro||wide?540:targetX;
   const assetY=macro?889:asset==='dragon'||asset==='alien'?922:1125;
   const human=[];
   cast.forEach((person,i)=>{
     const style=castStyle(person);
-    if(style.nonhuman)return;
+    if(style.nonhuman||(childPatient&&style.child))return;
     const bedroom=['bedside','recovery','hotel_bed'].includes(world.feature);
     const childBed=bedroom&&style.child&&asset==='bed';
-    const floor=childBed?963:asset==='blanket'?1207:macro?1500:isVote?1040:worldProp?1229:wide?1385:1424;
-    const scale=(macro?1050:isVote?648:wide?556:738)*(style.child?.63:1);
-    const x=childBed?663:bedroom&&asset==='bed'?325:macro?(i===0?853:213):cast.length>1?(i===0?323:769):assetX>540?383:731;
+    const floor=childPatient?(isVote?1050:1240):childBed?963:asset==='blanket'?1207:macro?1500:isVote?1040:worldProp?1229:wide?1385:1424;
+    const scale=(childPatient?535:cast.length>2?520:macro?1050:isVote?648:wide?556:738)*(style.child?.63:1);
+    const x=childPatient?(i===0||!human.length?235:955):cast.length>2?[230,540,850][i]:childBed?663:bedroom&&asset==='bed'?325:macro?(i===0?853:213):cast.length>1?(i===0?323:769):assetX>540?383:731;
     const flip=x<assetX?1:-1;
     const socket=[x+flip*.246*scale,floor-(asset==='key'?.325:.484)*scale];
     const action=isVote?'look':asset==='bed'&&!childBed?'reach':asset==='blanket'?'hold':shot.actors[i]?.action??'look';

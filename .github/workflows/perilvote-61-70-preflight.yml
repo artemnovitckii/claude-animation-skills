@@ -5,8 +5,7 @@ on:
     branches: [reels-production]
     paths:
       - '.github/workflows/perilvote-61-70-preflight.yml'
-      - 'reels/batches/pv_61_70/**'
-      - 'reels/production/native_kokoro_batch.py'
+      - 'reels/batches/pv_61_70/PV_*/**'
 permissions:
   contents: read
 jobs:
