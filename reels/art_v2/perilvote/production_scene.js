@@ -75,7 +75,9 @@ function productionShot(c,plan,shot,t){
   productionSet(c,t,world);
   c.restore();
 
-  const worldProp=['train','bus','bed','bars','flag','thread'].includes(asset);
+  const batchWorld=["suburb","sleeping_child","ward_gate","beast_pack","tunnel_beast","wedding_arch","festival_crowd","sim_chair","cell_calendar","door_leaf","family_group","crowded_cells","animal_herd","wildfire","herd_fence","crop_rows","harvester","ad_board","lighthouse","reef_ship","sea_creatures","claw_door","benefits_board","easel","pain_transfer","house_robot","modular_houses"].includes(asset);
+  const worldProp=batchWorld||['train','bus','bed','bars','flag','thread'].includes(asset);
+  if(batchWorld)productionProp(c,asset,540,970,1.42,t,label,visual.intensity);
   const targetX=visual.side===-1?436:650;
   const assetX=macro||wide?540:targetX;
   const assetY=macro?889:asset==='dragon'||asset==='alien'?922:1125;
