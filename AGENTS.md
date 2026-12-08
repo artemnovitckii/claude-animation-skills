@@ -9,3 +9,7 @@ Read `reels/brand_profiles.json`, `reels/production/records/` and the current pr
 Interpret “generate N videos” as an autonomous review batch of the named brand. “Per project” covers the three Reels brands. “Another batch” uses the last recorded brand and quantity and includes the registered history. If the context leaves those parameters unavailable, report the missing context. “Generate a preview” stages one candidate and uses the same approval, native rendering and verification rules.
 
 Authoring providers propose stories and native requirements. A hosted render job executes those files and never invents missing production references. Preserve the supplied script for external mode and keep an unsent record of missing assets, flagged story issues and approval blockers.
+
+## Permanent voiced-export audio regression (2026-12-08)
+
+Before modifying or using the Kokoro finishing pipeline, read `reels/production/reviews/2026-12-08-kokoro-audio-duration-fix.md` and the corrected `reels/production/finish_kokoro.py`. Preserve the exact full-length stereo PCM sample-count gate, materialized padded narration, longest-input mixing, decoded loudness and true-peak gates, and music through the seven-second Perilvote voting screen. Never append silence to conceal a truncated mix or relax validation. Retry only failed exports, reusing verified original narration and picture streams where possible. Do not treat artifacts uploaded by failed jobs as validated deliverables.
