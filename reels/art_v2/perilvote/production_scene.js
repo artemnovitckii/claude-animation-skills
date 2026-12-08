@@ -91,13 +91,23 @@ function productionShot(c,plan,shot,t){
   c.save();
   if(layout==='tracking')c.translate(13*(motion.ramp(t,0,d)-.5),0);
   if(macro){c.translate(-22,-47);c.scale(1.05,1.05);}
-  productionSet(c,t,world);
+  productionSet(c,t,{...world,sceneAsset:asset});
   c.restore();
 
   const batchWorld=["suburb","sleeping_child","ward_gate","beast_pack","tunnel_beast","wedding_arch","festival_crowd","sim_chair","cell_calendar","door_leaf","family_group","crowded_cells","animal_herd","wildfire","herd_fence","crop_rows","harvester","ad_board","lighthouse","reef_ship","sea_creatures","claw_door","benefits_board","easel","pain_transfer","house_robot","modular_houses"].includes(asset);
   const newWorld91=["spirit_bridge_model","grandfather_spirit","bound_spirits","winter_convoy","bridge_scaffold","silent_city","vibration_beast","parked_car","rescue_fleet","factory_motor","quiet_group","debt_machine","factory_employment","passenger_seat","mimic_form","refugee_form","passenger_group","dream_screen","dream_recorder","nightmare_frame","empty_sack","grain_sacks","burned_crops","grain_cart","clock_network","exposed_graves","forgotten_spirits","old_ruins","moon_colony","colony_life","colony_infrastructure","ballot_box","ruined_village","giant_builder","giant_walking","six_markers","giant_prison","sealed_chest","moving_river","border_villages","moving_gold","gold_vault","mine_cart","mine_gate","rescue_boat","wrecked_boat","stranded_passengers","opening_locks","vault_door","sacred_flame","trial_dais","soldier_flame","defense_scene","reconstructor","rebuild_satellite","worker_spirits","radio_tower","fading_spirit"].includes(asset)&&/^PV_(9[1-9]|10[0-9]|110)_/.test(plan.episode_id);
   const worldProp=newWorld91||batchWorld||['train','bus','bed','bars','flag','thread'].includes(asset);
-  if(newWorld91){productionProp(c,asset,540,layout==='macro'?875:970,layout==='macro'?1.67:1.55,t,label,visual.intensity);}
+  if(newWorld91){
+    if(plan.episode_id.startsWith('PV_91_')&&asset==='winter_convoy'){
+      productionProp(c,asset,540,681,.63,t,label,visual.intensity);
+    }else if(plan.episode_id.startsWith('PV_95_')&&['dream_screen','nightmare_frame'].includes(asset)){
+      productionProp(c,asset,540,650,1.50,t,label,visual.intensity);
+    }else if(plan.episode_id.startsWith('PV_98_')&&asset==='grandfather_spirit'){
+      pv91Ghost(c,540,970,2.4,t,.85,false);
+    }else{
+      productionProp(c,asset,540,layout==='macro'?875:970,layout==='macro'?1.67:1.55,t,label,visual.intensity);
+    }
+  }
   if(batchWorld&&asset!=='sleeping_child')productionProp(c,asset,540,970,1.42,t,label,visual.intensity);
   if(asset==='sleeping_child'){
     // Existing room has a bed; use the actual bed anchor, not a second bed.
@@ -116,7 +126,7 @@ function productionShot(c,plan,shot,t){
   const human=[];
   cast.forEach((person,i)=>{
     const style=castStyle(person);
-    if(style.nonhuman||(childPatient&&style.child))return;
+    if(style.nonhuman||(childPatient&&style.child)||(plan.episode_id.startsWith('PV_95_')&&asset==='dream_recorder'))return;
     const bedroom=['bedside','recovery','hotel_bed'].includes(world.feature);
     const childBed=bedroom&&style.child&&asset==='bed';
     const floor=newWorld91?1375:childPatient?(isVote?1050:1240):childBed?963:asset==='blanket'?1207:macro?1500:isVote?1040:worldProp?1229:wide?1385:1424;

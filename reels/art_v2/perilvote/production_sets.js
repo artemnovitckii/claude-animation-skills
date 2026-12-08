@@ -367,10 +367,31 @@ function pv91Set(c,t,w){
  const f=w.feature;
  if(['spirit_bridge','bridge_underpass','bridge_works','rescue_harbor','river_village','river_valley','mountain_pass','mountain_mine','giant_village','enemy_village','burned_fields','medieval_square','memorial_square','lunar_surface'].includes(f)){
   if(f!=='lunar_surface')pv91Mountains(c,t);
-  if(['spirit_bridge','bridge_underpass','bridge_works'].includes(f)){pv91Water(c,t);if(f==='bridge_underpass')pv91StoneBridge(c,540,705,1.9,t);else pv91StoneBridge(c,540,870,1.42,t,f==='bridge_works');for(let i=0;i<4;i++)pvHouse(c,75+i*286,780,.47);return;}
+  if(['spirit_bridge','bridge_underpass','bridge_works'].includes(f)){
+    pv91Water(c,t);
+    for(let i=0;i<4;i++)pvHouse(c,75+i*286,780,.47);
+    if(f==='bridge_underpass')pv91StoneBridge(c,540,705,1.9,t);
+    else if(!['spirit_bridge_model','bridge_scaffold'].includes(w.sceneAsset))pv91StoneBridge(c,540,870,1.42,t,f==='bridge_works');
+    // Stone embankment is a physically solid foreground anchor, not water.
+    facet(c,[[0,1150],[251,1125],[690,1190],[1080,1100],[1080,1920],[0,1920]],'#4d5158');
+    facet(c,[[0,1150],[251,1125],[690,1190],[1080,1100],[1080,1140],[690,1230],[251,1165],[0,1190]],'#898d91');
+    for(let row=0;row<5;row++){let yy=1235+row*104;line(c,0,yy,1080,yy,3,'#33373e');for(let i=0;i<8;i++){let x=i*150+(row%2)*75;line(c,x,yy,x,yy+104,3,'#33373e');}}
+    return;
+  }
   if(f==='rescue_harbor'){pv91Water(c,t,930);facet(c,[[0,875],[312,888],[460,1100],[0,1350]],'#30333a');line(c,0,886,312,888,12,'#8e929a');return;}
   if(f==='river_village'||f==='river_valley'){pv91River(c,t);return;}
-  if(f==='lunar_surface'){circle(c,792,430,105);fillStroke(c,'#90959b',4,'#343840');for(let i=0;i<6;i++){let x=730+i*21,y=380+(i%3)*44;ellipse(c,x,y,18,11,.4);fillStroke(c,'#676e77',0);}facet(c,[[0,940],[1080,900],[1080,1920],[0,1920]],'#474c54');for(let i=0;i<7;i++)ellipse(c,55+i*178,1100+(i%3)*124,76,21,.1),fillStroke(c,'#343840',3,'#696e76');return;}
+  if(f==='lunar_surface'){
+    c.fillStyle='#101114';c.fillRect(0,0,1080,1920);
+    for(let i=0;i<46;i++){circle(c,((i*193+71)%1040)+20,((i*97+53)%660)+30,1+i%3*.55);fillStroke(c,'#f5f5ef',0);}
+    // Earth above the lunar horizon: recognizable continents, no second Moon.
+    c.save();circle(c,791,408,116);c.clip();c.fillStyle='#777d87';c.fillRect(670,285,245,245);
+    facet(c,[[695,319],[752,303],[786,333],[766,357],[796,377],[771,423],[719,405],[708,365]],'#d2d4d0');
+    facet(c,[[836,329],[886,344],[904,394],[865,404],[858,452],[825,426],[815,371]],'#d2d4d0');
+    c.restore();circle(c,791,408,116);c.strokeStyle='#b8bab9';c.lineWidth=3;c.stroke();
+    facet(c,[[0,930],[211,861],[410,902],[666,865],[874,928],[1080,885],[1080,1920],[0,1920]],'#555a62');
+    facet(c,[[0,1015],[320,985],[690,1031],[1080,972],[1080,1920],[0,1920]],'#474c54');
+    for(let i=0;i<7;i++){ellipse(c,55+i*178,1100+(i%3)*124,76,21,.1);fillStroke(c,'#343840',3,'#696e76');}return;
+  }
   if(f==='mountain_mine'){arch(c,355,591,370,425,'#15171a','#777d87',22);line(c,488,1003,370,1920,12,'#71757c');line(c,590,1003,813,1920,12,'#71757c');return;}
   if(f==='medieval_square'){for(let i=0;i<4;i++){pvHouse(c,118+i*277,1004,.91);flagSet(c,118+i*277,720,t+i);}return;}
   if(f==='giant_village'||f==='enemy_village'){for(let i=0;i<5;i++)pvHouse(c,77+i*239,996,.62);return;}
@@ -382,8 +403,14 @@ function pv91Set(c,t,w){
  if(f==='silent_factory'||f==='winter_granary'){for(let i=0;i<5;i++){line(c,100+i*220,440,100+i*220,1090,18,'#727780');line(c,100+i*220,530,320+i*220,440,9,'#666b73');}if(f==='winter_granary')for(let i=0;i<4;i++)box(c,165+i*205,912,150,151,'#84888d','#565b62','#34373e',20);return;}
  if(f==='subterranean_tunnel'){arch(c,169,386,742,808,'#252931','#777d87',20);for(let j=0;j<4;j++)arch(c,219+j*59,470+j*78,642-j*118,674-j*135,'#20232a','#525861',8);return;}
  if(f==='passenger_ship'){for(let i=0;i<4;i++){let x=120+i*245;arch(c,x,425,193,235,'#14171c','#a5a7aa',9);for(let j=0;j<5;j++)circle(c,x+30+(j*37)%140,472+(j*29)%130,2.1),fillStroke(c,'#f5f5ef',0);}return;}
- if(f==='lunar_habitat'){for(let i=0;i<3;i++)pv91Dome(c,180+i*360,820,.85);return;}
- if(['dream_cinema'].includes(f)){panel(c,170,380,740,426,'#262a30','#969a9e',10);for(let row=0;row<3;row++)for(let i=0;i<5;i++)box(c,80+i*215,930+row*120,142,88,'#777d87','#4d5158','#303238',16);return;}
+ if(f==='lunar_habitat'){
+    for(let i=0;i<3;i++){let x=150+i*285;arch(c,x,408,230,290,'#171a20','#9da1a7',12);
+      for(let j=0;j<5;j++){circle(c,x+25+(j*43)%182,460+(j*37)%120,2);fillStroke(c,'#f5f5ef',0);}
+      facet(c,[[x+9,610],[x+65,581],[x+137,619],[x+221,589],[x+221,690],[x+9,690]],'#626870');
+      line(c,x+115,432,x+115,690,5,'#777d87');
+    }return;
+  }
+ if(['dream_cinema'].includes(f)){if(!['dream_screen','nightmare_frame'].includes(w.sceneAsset))panel(c,170,380,740,426,'#262a30','#969a9e',10);for(let row=0;row<3;row++)for(let i=0;i<5;i++)box(c,80+i*215,930+row*120,142,88,'#777d87','#4d5158','#303238',16);return;}
  if(['debt_lab','dream_lab','ship_medbay','reconstruction_lab'].includes(f)){for(let i=0;i<3;i++){let x=174+i*265;panel(c,x,445,211,240,'#252930','#777d87',5);plot(c,x+14,535,182,32,t+i);box(c,x,934,211,96,'#92969d','#535962','#33363d',21);}return;}
  if(f==='polling_hall'){for(let i=0;i<3;i++){let x=150+i*285;box(c,x,716,202,330,'#777d87','#454951','#292c32',14);panel(c,x+13,733,176,145,'#262a31','#8c929a',4);line(c,x+12,865,x+190,865,8,'#92969b');}return;}
  if(f==='sacred_temple'){for(let i=0;i<4;i++)arch(c,90+i*259,387,170,637,'#393c44','#777d87',11);return;}
