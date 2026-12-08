@@ -1,0 +1,100 @@
+{
+  "PV_61_the_town_that_was_never_real": {
+    "preflight_run": 48023848891,
+    "input_digest": "8c4f2e8e79bbcb4ae6e75140680ce6f0fdb181ec175a96313bb9eb6c561626ba",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Bedside ending shows an extra standing child, contradicting sleeping-child beat."
+    ],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Bedside ending shows an extra standing child, contradicting sleeping-child beat.",
+    "approved": false
+  },
+  "PV_62_the_city_that_cannot_open_its_gates": {
+    "preflight_run": 48023848891,
+    "input_digest": "b76b659dd000293a8d13532892725371adab97bffc1e5f53d76ac3ef5c360be3",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "The injured daughter is upright instead of supported in the ward; three-person blocking overlaps identities."
+    ],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "The injured daughter is upright instead of supported in the ward; three-person blocking overlaps identities.",
+    "approved": false
+  },
+  "PV_63_your_brother_s_wedding": {
+    "preflight_run": 48023848891,
+    "input_digest": "df3eae8b01d3fa40022685ea7be268798ce4d0ff29acca3a9b31f0dee32baeb3",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Modern high-rise skyline behind the medieval wedding celebration."
+    ],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Modern high-rise skyline behind the medieval wedding celebration.",
+    "approved": false
+  },
+  "PV_64_the_prison_without_walls": {
+    "preflight_run": 48023848891,
+    "input_digest": "32975d7493cf98b9274692ba8907358b17db43debbeb0558c232b0dd1f8e9d03",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Simplified simulation chair, calendar and release-yard illustrations; acting remains largely representative.",
+    "approved": false
+  },
+  "PV_65_the_animals_at_your_door": {
+    "preflight_run": 48023848891,
+    "input_digest": "a72ccddfef7e3c543d8af96c3d17f07caa0d3cc96b17d5597b259882f84db323",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Stylized wildlife and distant triangular fire; migration map and equipment simplified.",
+    "approved": false
+  },
+  "PV_66_the_voice_you_sold": {
+    "preflight_run": 48023848891,
+    "input_digest": "4bf072b6bfb45511d9386cf6289893e4f83bf36be0d51309e929eaafae2b1485",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Abstract waveforms and documents stand in for advertising and messaging; restrained acting.",
+    "approved": false
+  },
+  "PV_67_the_lighthouse_that_attracts_monsters": {
+    "preflight_run": 48023848891,
+    "input_digest": "bdd8ab612cd132b924fae63a7b4b02a02b3a4a6672112ea12200ec63bf2b1d11",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Simplified ship, lighthouse, creatures and beam; no benchmark approval.",
+    "approved": false
+  },
+  "PV_68_the_school_that_owns_your_future": {
+    "preflight_run": 48023848891,
+    "input_digest": "c1ba95a0ce8f6c9c50af33190f8833fe2f9ee64cf463b16239cc4008a4baf255",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "The received diving gear is represented by a helmet rather than a full uniform; simplified classroom staging.",
+    "approved": false
+  },
+  "PV_69_the_hospital_of_shared_pain": {
+    "preflight_run": 48023848891,
+    "input_digest": "8064a049ec57a5a292a08e0080ee7e90446b76f9b4c18ca76e29883d7458b722",
+    "visual_preflight": "blocked",
+    "critical_defects": [
+      "Standing child appears on or alongside the bed in the pain and sleep beats; remove duplicate bedside figure and render actual resting pose."
+    ],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Standing child appears on or alongside the bed in the pain and sleep beats; remove duplicate bedside figure and render actual resting pose.",
+    "approved": false
+  },
+  "PV_70_the_invention_that_ended_work": {
+    "preflight_run": 48023848891,
+    "input_digest": "c9c2479c3308b8c0825ff7730fbe300dfff5a923ff0e3f2213ff7afeffd36fd9",
+    "visual_preflight": "pass",
+    "critical_defects": [],
+    "review_scope": "Unapproved review render only; actual preflight contact sheets inspected at two times per shot, not benchmark-level approval.",
+    "limitations": "Simplified gantry and abstract blueprints; repetitive table staging.",
+    "approved": false
+  }
+}
