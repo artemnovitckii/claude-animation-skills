@@ -22,7 +22,17 @@ SKILL_DIR="<base directory of this skill>"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/node_modules/three/build/three.module.js" ] || bash "$KIT/setup.sh"
 ```
-Needs ffmpeg and Node. It renders with WebGL in headless Chrome.
+Needs ffmpeg and Node.
+
+### On Windows
+`python3` is the Microsoft Store stub, so use `py -3` (PowerShell) and skip the bash block above:
+```powershell
+$SKILL_DIR = "<base directory of this skill>"
+$KIT = (Resolve-Path "$SKILL_DIR\..\..\kit").Path
+if (-not (Test-Path "$KIT\vendor\gsap.min.js") -or -not (Test-Path "$KIT\node_modules\three")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" }
+$env:HYPERFRAMES_NO_TELEMETRY = 1
+```
+Then wherever the steps below say `python3`, run `py -3` instead (for example `py -3 "$SKILL_DIR\build.py" <spec.json>`). The first render downloads a headless Chrome once and can time out on the very first start; just run it again. It renders with WebGL in headless Chrome.
 
 ## Steps
 1. **Trip.** Get the destination name, the minutes and the distance from the user ("home to the gym, 2.8 km, 9 min"). If they only give one of minutes or distance, estimate the other (walking about 12 min per km, cycling about 4, driving in town about 2) and say so.

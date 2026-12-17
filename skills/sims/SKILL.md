@@ -26,6 +26,16 @@ KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],
 ```
 Needs ffmpeg and Node.
 
+### On Windows
+`python3` is the Microsoft Store stub, so use `py -3` (PowerShell) and skip the bash block above:
+```powershell
+$SKILL_DIR = "<base directory of this skill>"
+$KIT = (Resolve-Path "$SKILL_DIR\..\..\kit").Path
+if (-not (Test-Path "$KIT\vendor\gsap.min.js") -or -not (Test-Path "$KIT\node_modules\three")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" }
+$env:HYPERFRAMES_NO_TELEMETRY = 1
+```
+Then wherever the steps below say `python3`, run `py -3` instead (for example `py -3 "$SKILL_DIR\build.py" <spec.json>`). The first render downloads a headless Chrome once and can time out on the very first start; just run it again.
+
 ## Steps
 1. **Pick the route.** Toast, or only new words? Use the built-in scene. Any other story ("my Sim works from home") needs a new scene, see below.
 2. **Words.** The message is the punchline: a proud game line, then the sad truth ("New skill: Cooking" / "level 0"). No full stops.

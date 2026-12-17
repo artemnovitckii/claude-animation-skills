@@ -13,7 +13,7 @@ KIT="$(cd "$ENGINE/../../../kit" && pwd)"
 DIR="$(cd "${1:?usage: make.sh <reel-folder> [kokoro|elevenlabs|file]}" && pwd)"
 VOICE="${2:-keep}"
 WORKERS="${WORKERS:-4}"
-PY="$KIT/.venv/bin/python"
+PY="$KIT/.venv/bin/python"; [ -x "$PY" ] || PY="$KIT/.venv/Scripts/python.exe"   # Windows venv layout
 [ -x "$PY" ] || { echo "the voice tools aren't set up: run  bash $KIT/setup.sh --voice"; exit 1; }
 export NODE_PATH="$KIT/node_modules"
 NAME="$(basename "$DIR")"

@@ -26,7 +26,7 @@ KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],
 [ -x "$KIT/.venv/bin/python" ] && [ -d "$KIT/models" ] || bash "$KIT/setup.sh" --voice   # ~1 GB of voice models, once
 PY="$KIT/.venv/bin/python"; export NODE_PATH="$KIT/node_modules"
 ```
-Needs ffmpeg, Node and Python 3.9+. To see the example: `cp -r "$ENGINE/template" ~/reels/pirate && bash "$ENGINE/make.sh" ~/reels/pirate`.
+Needs ffmpeg, Node and Python 3.9+. On Windows run it from Git Bash, set up with `powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" -Voice`, and use `PY="$KIT/.venv/Scripts/python.exe"`. To see the example: `cp -r "$ENGINE/template" ~/reels/pirate && bash "$ENGINE/make.sh" ~/reels/pirate`.
 
 ## How it fits together
 A reel is one folder:

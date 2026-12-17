@@ -24,7 +24,17 @@ SKILL_DIR="<base directory of this skill>"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/node_modules/three/build/three.module.js" ] || bash "$KIT/setup.sh"
 ```
-Needs ffmpeg and Node. It renders with WebGL in headless Chrome.
+Needs ffmpeg and Node.
+
+### On Windows
+`python3` is the Microsoft Store stub, so use `py -3` (PowerShell) and skip the bash block above:
+```powershell
+$SKILL_DIR = "<base directory of this skill>"
+$KIT = (Resolve-Path "$SKILL_DIR\..\..\kit").Path
+if (-not (Test-Path "$KIT\vendor\gsap.min.js") -or -not (Test-Path "$KIT\node_modules\three")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" }
+$env:HYPERFRAMES_NO_TELEMETRY = 1
+```
+Then wherever the steps below say `python3`, run `py -3` instead (for example `py -3 "$SKILL_DIR\build.py" <spec.json>`). The first render downloads a headless Chrome once and can time out on the very first start; just run it again. It renders with WebGL in headless Chrome.
 
 ## Steps
 1. **Labels.** Ask what the breakdown is for. The model is a phone, so the labels are the user's take on its six layers, top first: the cover glass, the display, the frame, the logic board, the battery and the back. Labels can be literal ("Battery / 3,582 mAh") or a joke ("Battery / never enough").
