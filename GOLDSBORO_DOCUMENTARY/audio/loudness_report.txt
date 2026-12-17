@@ -1,0 +1,20 @@
+GOLDSBORO — 1961 | audio loudness report
+=========================================
+Final mix: -16.03 LUFS integrated, -1.89 dBTP true peak, LRA 6.8 LU
+Target: -16 LUFS integrated (online video), true peak <= -1.5 dBTP
+Format: 48 kHz stereo, 24-bit WAV, 115.0 s
+
+Layer roles (pre-duck, see loudness_report.json):
+  narration.wav          male voice (Pocket TTS, marius), dominant layer
+  original_score.wav     original synthesised score (numpy); no samples
+  aircraft.wav           jet engine / flyby / sub rumble (Freesound CC0)
+  wind_environment.wav   wind, gusts, room tone (Freesound CC0 + synth)
+  radio_static.wav       AM static + tuning (Freesound CC0)
+  mechanical.wav         relay ticks, typewriter, paper, structural creaks
+  transitions_impacts.wav risers, swells, low-frequency impact hits
+
+Ducking: music gain 0.45 while narration is active (about -6.9 dB);
+aircraft/wind/radio reduced further; music always below narration.
+Silence before the word SAFE: 67.66-68.15 s, max RMS -179.2 dBFS; SAFE spoken at 68.186 s.
+Brief silence after 'Neither weapon detonated.': 81.07-81.42 s, max RMS -61.5 dBFS.
+Master chain: volume + alimiter(0.80, attack 5 ms, release 80 ms) via ffmpeg; final gain +2.05 dB

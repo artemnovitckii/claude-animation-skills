@@ -1,0 +1,80 @@
+
+GOLDSBORO — 1961 · FINAL QC REPORT
+----------------------------------
+       deliverable : /workspace/chats/1d16cf0ea3649b70cd287b31/goldsboro-1961.mp4
+
+1. Deliverable tree
+-------------------
+[PASS] Required folders exist
+[PASS] Required files exist
+[PASS] Final MP4 is at workspace root (outside GOLDSBORO_DOCUMENTARY/) — /workspace/chats/1d16cf0ea3649b70cd287b31/goldsboro-1961.mp4
+[PASS] No duplicate final MP4 inside the bundle
+[PASS] Subtitle delivered inside subtitles/
+       size        : 176,807,788 bytes (176.81 MB)
+       sha256      : ede89da75f024f6254ff28b881cd45bfd8554c3a54122b8db8ff5139ccc15a0b
+
+2. Subtitles (SRT)
+------------------
+[PASS] Cue count = 28 — found 28
+[PASS] Cues are chronological and non-overlapping
+[PASS] All cues inside 0–115 s with positive duration
+[PASS] Maximum two lines per cue — max 2
+[PASS] Line length <= 42 characters — max 40
+[PASS] S5 split around the silence ('...still in the' / 'SAFE position.')
+[PASS] No caption shown during the pre-'SAFE' silence (67.70–68.08 s)
+
+2b. Licence credits (credits/asset_licences.csv)
+------------------------------------------------
+[PASS] CSV parses cleanly (11 columns on every row) — 51 data rows, header 11 columns
+[PASS] No empty cells in licence CSV
+[PASS] Asset IDs are unique — 51 IDs
+[PASS] Every row states a licence and a source URL (or n/a)
+[PASS] Every photograph in archives/photographs/ has a licence row — 15 files
+
+3. Container and streams
+------------------------
+       duration    : 115.000 s | overall bitrate 12.30 Mb/s
+[PASS] Container duration = 115.0 s (±0.05) — 115.0
+[PASS] File signature contains 'ftyp' (MP4/ISO-BMFF)
+[PASS] Fast-start layout (moov atom before mdat)
+       video       : Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 12102 kb/s, 30 fps, 30 tbr, 90k tbn (default)
+       audio       : Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 188 kb/s (default)
+[PASS] Video codec H.264
+[PASS] H.264 High profile
+[PASS] Pixel format yuv420p
+[PASS] Resolution 1080×1920 (9:16)
+[PASS] Frame rate 30 fps
+[PASS] Colour tags bt709
+[PASS] Audio codec AAC-LC
+[PASS] Audio 48 kHz stereo
+[PASS] Audio bitrate ≈ 192 kb/s — 188 kb/s
+
+4. Decode integrity and frame count
+-----------------------------------
+[PASS] Full decode of video + audio without errors — clean
+[PASS] Video frame count = 3450 (115.0 s × 30 fps) — found 3450
+
+5. Loudness (EBU R128 / ATSC A/85 target −16 LUFS)
+--------------------------------------------------
+       integrated  : -16.03 LUFS | true peak -1.90 dBTP | LRA 6.8 LU
+[PASS] Integrated loudness −16 LUFS ± 1.0 — -16.03 LUFS
+[PASS] True peak <= −1.0 dBTP (no clipping) — -1.90 dBTP
+[PASS] Loudness measurement parsed
+       silence before SAFE (67.70–68.08 s): max_volume -91.0 dB
+       silence after 'detonated' (81.13–81.37 s): max_volume -51.5 dB
+[PASS] Strategic silence before 'SAFE' (<= −40 dBFS) — -91.0 dB
+[PASS] Brief silence in Scene 6 (<= −35 dBFS) — -51.5 dB
+
+6. Black-frame scan
+-------------------
+       black intervals: 0.00–0.27s, 10.00–10.17s, 54.97–55.13s, 67.73–68.20s, 70.00–70.13s, 82.00–82.13s, 98.00–98.13s, 108.93–111.13s
+[PASS] No black frames outside fades, dips, the S5 blackout and the final fade
+[PASS] Open on black then fade in (Scene 1)
+[PASS] Deliberate blackout before 'SAFE' detected
+[PASS] Fade to black before the final title detected
+       final frame average luma: 16.26 (black level 16)
+[PASS] Film fades to black on the final frame (average luma <= 18) — YAVG 16.2601
+
+SUMMARY
+-------
+[PASS] All QC checks passed — 0 failure(s)

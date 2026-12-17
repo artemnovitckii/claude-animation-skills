@@ -1,0 +1,19 @@
+{
+  "name": "goldsboro-1961",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GOLDSBORO 1961 — vertical historical documentary built with Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Goldsboro out/goldsboro-1961.mp4",
+    "still": "remotion still src/index.ts Goldsboro out/still.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^5.9.3"
+  }
+}

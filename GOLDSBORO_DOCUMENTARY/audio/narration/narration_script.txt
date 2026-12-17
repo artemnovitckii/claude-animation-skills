@@ -1,0 +1,47 @@
+THE NUCLEAR BOMB AMERICA ALMOST DROPPED ON ITSELF — narration script
+Voice: Kyutai Pocket TTS 4.0.1, voice marius (built-in pocket-tts voice, English); deterministic per-line seeds; expressive per-line gain trims (see DELIVERY and SEEDS in code/python/make_vo.py)
+Total film duration: 115.0s | speech: 53.83s
+
+[000.0–010.0] THE HOOK
+  001.05–004.40  What if two nuclear bombs fell out of the sky... over American soil?
+  005.75–008.27  And what if one of them came terrifyingly close to detonating?
+
+[010.0–025.0] THE MISSION
+  010.55–012.77  January 24, 1961.
+  014.05–016.53  A B-52 bomber was flying over North Carolina,
+  016.63–018.46  carrying two Mark 39 hydrogen bombs.
+  019.95–021.65  It was supposed to be another routine mission.
+
+[025.0–042.0] THE FAILURE
+  025.55–026.55  Then disaster began.
+  028.05–029.99  A severe fuel leak developed on the right wing.
+  031.20–032.55  The aircraft started losing fuel,
+  032.65–034.11  and the crew struggled to keep control.
+
+[042.0–055.0] TWO BOMBS FALL
+  042.45–043.86  The bomber began breaking apart.
+  045.35–047.45  Both nuclear weapons separated from the aircraft,
+  047.53–048.67  and fell toward the ground.
+
+[055.0–070.0] THE FIRST BOMB
+  055.40–056.98  One bomb deployed its parachute.
+  058.32–060.55  Its safety sequence advanced through several stages.
+  062.25–063.67  But one crucial detail remained:
+  065.90–067.64  Its Arm/Safe switch was still in the
+  068.19–069.16  SAFE position.
+
+[070.0–082.0] THE SECOND BOMB
+  070.50–072.26  The second bomb followed a different path.
+  072.56–073.90  Its parachute never opened.
+  075.96–077.38  It struck the ground and broke apart.
+  079.88–080.99  Neither weapon detonated.
+
+[082.0–098.0] THE INVESTIGATION
+  082.50–084.17  Investigators examined the wreckage
+  084.27–086.76  and uncovered serious questions about nuclear weapon safety.
+  087.21–090.50  The accident exposed how close a routine flight had come to catastrophe.
+
+[098.0–115.0] THE ENDING
+  098.60–101.49  It was one of the most alarming nuclear accidents in American history.
+  103.55–106.51  Yet for years, much of the story remained out of public view.
+  108.35–110.83  Goldsboro, North Carolina. 1961.

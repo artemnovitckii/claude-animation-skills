@@ -1,0 +1,50 @@
+{
+  "duration_s": 115.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "final": {
+    "integrated_lufs": -16.03,
+    "true_peak_dbtp": -1.89,
+    "lra_lu": 6.8,
+    "sample_peak_dbfs": -1.94,
+    "target_integrated_lufs": -16.0,
+    "target_true_peak_dbtp": -1.5
+  },
+  "narration": {
+    "engine": "Kyutai Pocket TTS 4.0.1 (English)",
+    "voice": "marius",
+    "voice_source": "hf://kyutai/pocket-tts/embeddings_v3/marius.safetensors (built-in pocket-tts voice, model weights CC BY 4.0)",
+    "temperature": 0.5,
+    "active_speech_s": 53.83
+  },
+  "silences": {
+    "s5_before_safe": {
+      "start": 67.656,
+      "end": 68.151,
+      "max_rms_dbfs": -179.2,
+      "safe_word_at": 68.186
+    },
+    "s6_after_detonated": {
+      "start": 81.071,
+      "end": 81.421,
+      "max_rms_dbfs": -61.5
+    }
+  },
+  "ducking": {
+    "music": "-6.9 dB under VO (gain 0.45)",
+    "aircraft": "-4.4 dB",
+    "wind": "-4.1 dB",
+    "radio": "-3.7 dB",
+    "mechanical": "-1.9 dB"
+  },
+  "stems": {
+    "narration": "audio/narration/narration.wav",
+    "music": "audio/music/original_score.wav",
+    "aircraft": "audio/ambience/aircraft.wav",
+    "wind_environment": "audio/ambience/wind_environment.wav",
+    "radio_static": "audio/sound_effects/radio_static.wav",
+    "mechanical": "audio/sound_effects/mechanical.wav",
+    "transitions_impacts": "audio/sound_effects/transitions_impacts.wav"
+  },
+  "master_chain": "volume + alimiter(0.80, attack 5 ms, release 80 ms) via ffmpeg; final gain +2.05 dB"
+}
