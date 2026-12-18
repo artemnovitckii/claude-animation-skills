@@ -1,0 +1,50 @@
+[
+ {
+  "i": 0,
+  "t": 0.5,
+  "dur": 6.56,
+  "end": 7.06,
+  "text": "What if you decided to never sleep again? At first, you'd feel completely fine. But your brain would slowly turn against you.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 1,
+  "t": 7.45,
+  "dur": 9.11,
+  "end": 16.56,
+  "text": "After 24 hours, your reaction time slows, your memory suffers, and even simple decisions become harder. You might think you're functioning normally... but you're not.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 2,
+  "t": 16.8,
+  "dur": 11.09,
+  "end": 27.89,
+  "text": "By 48 hours, things get disturbing. Your vision can distort. Shadows may look like people. You might even hear things that aren't there. Your brain is beginning to confuse reality with hallucinations.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 3,
+  "t": 28.4,
+  "dur": 10.03,
+  "end": 38.43,
+  "text": "After around three days, hallucinations can become more complex. You may struggle to tell what's real. Your thoughts become disorganized, and even your sense of time can fall apart.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 4,
+  "t": 38.5,
+  "dur": 9.97,
+  "end": 48.47,
+  "text": "But here's the terrifying part: your brain can force tiny episodes of sleep called microsleeps. For a few seconds, you may look awake... while your brain stops processing what's happening.",
+  "voice": "am_michael"
+ },
+ {
+  "i": 5,
+  "t": 49.1,
+  "dur": 8.9,
+  "end": 58.0,
+  "text": "And the worst part? You can't simply outsmart sleep forever. Your brain needs it. So the real question is... how long could you fight something your own body controls?",
+  "voice": "am_michael"
+ }
+]

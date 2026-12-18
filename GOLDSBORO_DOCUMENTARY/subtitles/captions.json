@@ -1,0 +1,274 @@
+{
+  "fps": 30,
+  "duration": 115.0,
+  "cues": [
+    {
+      "id": "s1a",
+      "start": 1.01,
+      "end": 4.536,
+      "lines": [
+        "What if two nuclear bombs fell",
+        "out of the sky... over American soil?"
+      ],
+      "text": "What if two nuclear bombs fell out of the sky... over American soil?"
+    },
+    {
+      "id": "s1b",
+      "start": 5.71,
+      "end": 8.408,
+      "lines": [
+        "And what if one of them came",
+        "terrifyingly close to detonating?"
+      ],
+      "text": "And what if one of them came terrifyingly close to detonating?"
+    },
+    {
+      "id": "s2a",
+      "start": 10.51,
+      "end": 12.908,
+      "lines": [
+        "January 24, 1961."
+      ],
+      "text": "January 24, 1961."
+    },
+    {
+      "id": "s2b1",
+      "start": 14.01,
+      "end": 16.534,
+      "lines": [
+        "A B-52 bomber was flying over",
+        "North Carolina,"
+      ],
+      "text": "A B-52 bomber was flying over North Carolina,"
+    },
+    {
+      "id": "s2b2",
+      "start": 16.594,
+      "end": 18.597,
+      "lines": [
+        "carrying two Mark 39",
+        "hydrogen bombs."
+      ],
+      "text": "carrying two Mark 39 hydrogen bombs."
+    },
+    {
+      "id": "s2c",
+      "start": 19.91,
+      "end": 21.793,
+      "lines": [
+        "It was supposed to be another",
+        "routine mission."
+      ],
+      "text": "It was supposed to be another routine mission."
+    },
+    {
+      "id": "s3a",
+      "start": 25.51,
+      "end": 26.686,
+      "lines": [
+        "Then disaster began."
+      ],
+      "text": "Then disaster began."
+    },
+    {
+      "id": "s3b",
+      "start": 28.01,
+      "end": 30.132,
+      "lines": [
+        "A severe fuel leak developed",
+        "on the right wing."
+      ],
+      "text": "A severe fuel leak developed on the right wing."
+    },
+    {
+      "id": "s3c1",
+      "start": 31.16,
+      "end": 32.553,
+      "lines": [
+        "The aircraft started losing fuel,"
+      ],
+      "text": "The aircraft started losing fuel,"
+    },
+    {
+      "id": "s3c2",
+      "start": 32.613,
+      "end": 34.254,
+      "lines": [
+        "and the crew struggled",
+        "to keep control."
+      ],
+      "text": "and the crew struggled to keep control."
+    },
+    {
+      "id": "s4a",
+      "start": 42.41,
+      "end": 43.999,
+      "lines": [
+        "The bomber began breaking apart."
+      ],
+      "text": "The bomber began breaking apart."
+    },
+    {
+      "id": "s4b1",
+      "start": 45.31,
+      "end": 47.43,
+      "lines": [
+        "Both nuclear weapons separated",
+        "from the aircraft,"
+      ],
+      "text": "Both nuclear weapons separated from the aircraft,"
+    },
+    {
+      "id": "s4b2",
+      "start": 47.49,
+      "end": 48.808,
+      "lines": [
+        "and fell toward the ground."
+      ],
+      "text": "and fell toward the ground."
+    },
+    {
+      "id": "s5a",
+      "start": 55.36,
+      "end": 57.118,
+      "lines": [
+        "One bomb deployed its parachute."
+      ],
+      "text": "One bomb deployed its parachute."
+    },
+    {
+      "id": "s5b",
+      "start": 58.28,
+      "end": 60.694,
+      "lines": [
+        "Its safety sequence advanced",
+        "through several stages."
+      ],
+      "text": "Its safety sequence advanced through several stages."
+    },
+    {
+      "id": "s5c1",
+      "start": 62.21,
+      "end": 63.813,
+      "lines": [
+        "But one crucial detail remained:"
+      ],
+      "text": "But one crucial detail remained:"
+    },
+    {
+      "id": "s5c2a",
+      "start": 65.856,
+      "end": 67.64,
+      "lines": [
+        "Its Arm/Safe switch was",
+        "still in the"
+      ],
+      "text": "Its Arm/Safe switch was still in the"
+    },
+    {
+      "id": "s5c2b",
+      "start": 68.17,
+      "end": 69.296,
+      "lines": [
+        "SAFE position."
+      ],
+      "text": "SAFE position."
+    },
+    {
+      "id": "s6a",
+      "start": 70.46,
+      "end": 72.398,
+      "lines": [
+        "The second bomb followed",
+        "a different path."
+      ],
+      "text": "The second bomb followed a different path."
+    },
+    {
+      "id": "s6b",
+      "start": 72.518,
+      "end": 74.038,
+      "lines": [
+        "Its parachute never opened."
+      ],
+      "text": "Its parachute never opened."
+    },
+    {
+      "id": "s6c",
+      "start": 75.919,
+      "end": 77.518,
+      "lines": [
+        "It struck the ground and",
+        "broke apart."
+      ],
+      "text": "It struck the ground and broke apart."
+    },
+    {
+      "id": "s6d",
+      "start": 79.843,
+      "end": 81.131,
+      "lines": [
+        "Neither weapon detonated."
+      ],
+      "text": "Neither weapon detonated."
+    },
+    {
+      "id": "s7a1",
+      "start": 82.46,
+      "end": 84.172,
+      "lines": [
+        "Investigators examined the wreckage"
+      ],
+      "text": "Investigators examined the wreckage"
+    },
+    {
+      "id": "s7a2",
+      "start": 84.232,
+      "end": 86.903,
+      "lines": [
+        "and uncovered serious questions",
+        "about nuclear weapon safety."
+      ],
+      "text": "and uncovered serious questions about nuclear weapon safety."
+    },
+    {
+      "id": "s7b",
+      "start": 87.173,
+      "end": 90.638,
+      "lines": [
+        "The accident exposed how close a routine",
+        "flight had come to catastrophe."
+      ],
+      "text": "The accident exposed how close a routine flight had come to catastrophe."
+    },
+    {
+      "id": "s8a",
+      "start": 98.56,
+      "end": 101.627,
+      "lines": [
+        "It was one of the most alarming",
+        "nuclear accidents in American history."
+      ],
+      "text": "It was one of the most alarming nuclear accidents in American history."
+    },
+    {
+      "id": "s8b",
+      "start": 103.51,
+      "end": 106.647,
+      "lines": [
+        "Yet for years, much of the story",
+        "remained out of public view."
+      ],
+      "text": "Yet for years, much of the story remained out of public view."
+    },
+    {
+      "id": "s8c",
+      "start": 108.31,
+      "end": 110.971,
+      "lines": [
+        "Goldsboro, North Carolina. 1961."
+      ],
+      "text": "Goldsboro, North Carolina. 1961."
+    }
+  ]
+}

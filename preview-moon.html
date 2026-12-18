@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHAT IF THE MOON DISAPPEARED OVERNIGHT? — preview</title>
+<style>
+  @font-face { font-family: 'InterT'; src: url('/kit/fonts/inter-tight-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+  @font-face { font-family: 'InterT'; src: url('/kit/fonts/inter-tight-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  * { box-sizing: border-box; }
+  :root { --ink: #e9eefc; --dim: #96a3c2; --line: rgba(146,168,214,0.16); }
+  body {
+    margin: 0; background: radial-gradient(120% 70% at 50% -10%, #16204a 0%, #080b18 55%, #04050b 100%);
+    color: var(--ink); font-family: 'InterT', system-ui, -apple-system, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 28px; border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+  .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #f2cb7a; margin: 0 0 12px; }
+  h1 { font-size: clamp(30px, 4.6vw, 54px); line-height: 1.02; margin: 0; letter-spacing: -.025em; max-width: 15ch; }
+  .lede { color: var(--dim); font-size: 16px; line-height: 1.55; max-width: 46ch; margin: 0 0 4px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .chip { font-size: 12.5px; color: #cfd9f2; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; background: rgba(20,28,54,0.55); white-space: nowrap; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 0.85fr); gap: 34px; align-items: start; margin: 38px 0 10px; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+  video { width: 100%; max-width: 430px; aspect-ratio: 9 / 16; border-radius: 16px; display: block; background: #05060d;
+          box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(160,185,235,.14); }
+  .notes { display: grid; gap: 16px; }
+  .note { border-left: 2px solid rgba(242,203,122,.55); padding: 2px 0 2px 15px; }
+  .note b { display: block; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #f2cb7a; margin-bottom: 5px; }
+  .note p { margin: 0; color: #c3cee8; font-size: 14.5px; line-height: 1.55; }
+  h2 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin: 52px 0 18px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 16px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border-radius: 10px; display: block; background: #06070e; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+  figcaption { font-size: 12.5px; color: var(--dim); margin-top: 8px; line-height: 1.4; }
+  figcaption b { display: block; color: #dbe4fa; font-size: 13px; margin-bottom: 2px; }
+  footer { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 20px; color: #7d8aab; font-size: 13px; }
+  a { color: #f2cb7a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="kicker">What if · 9:16 · English VO</p>
+      <h1>What if the Moon disappeared overnight?</h1>
+    </div>
+    <p class="lede">A thought experiment in five scenes: the darker night, the tides that shrink but never stop, the axis left without its stabiliser, and the eclipses that would never happen again.</p>
+    <div class="meta">
+      <span class="chip">58 s</span>
+      <span class="chip">1080 × 1920</span>
+      <span class="chip">30 fps</span>
+      <span class="chip">voice + sound in code</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <video src="moon-gone.mp4" controls loop playsinline preload="metadata" poster="mo_01.png"></video>
+    <div class="notes">
+      <div class="note"><b>Look</b><p>Flat-vector space: one lit direction, glowing planets, stars, short cards. No footage, no stock images — every frame is drawn in code.</p></div>
+      <div class="note"><b>Sound</b><p>Eight-chord pad, a 41 Hz drone, night wind, crickets, surf, whooshes on the cuts and sub impacts where the Moon goes.</p></div>
+      <div class="note"><b>Voice</b><p>Kokoro, <code>am_michael</code> at 1.02× — 11 lines, 0.6 s to 55.1 s.</p></div>
+      <div class="note"><b>Made to be watched on mute</b><p>A hook card in the first 3 s, burned-in captions that follow the voice word for word, a punch-in on each cut, and a follow card at the end. The Moon itself is a proper surface: dark maria, craters with lit and shadowed walls, ejecta rays.</p></div>
+      <div class="note"><b>Careful with the facts</b><p>Tides shrink, they do not stop. The axis changes over millions of years, not overnight. No animal is declared extinct.</p></div>
+    </div>
+  </section>
+
+  <h2>Storyboard — 12 frames from the film</h2>
+  <div class="grid">
+    <figure><img src="mo_01.png" alt="The Moon over a city at night"><figcaption><b>The Moon, full</b>0:00 — city, clouds, one watcher</figcaption></figure>
+    <figure><img src="mo_02.png" alt="The same sky with no Moon"><figcaption><b>Gone</b>0:04 — no warning, just sky</figcaption></figure>
+    <figure><img src="mo_03.png" alt="A forest at night with an owl"><figcaption><b>A darker night</b>0:09 — the owl hunts in the dark</figcaption></figure>
+    <figure><img src="mo_04.png" alt="A sea turtle hatchling on a beach"><figcaption><b>Wrong light</b>0:13 — the coast road draws it inland</figcaption></figure>
+    <figure><img src="mo_05.png" alt="The Milky Way over a rural silhouette"><figcaption><b>The sky we keep</b>0:16 — Milky Way, no moon</figcaption></figure>
+    <figure><img src="mo_06.png" alt="Earth with ocean bulges, Sun and Moon"><figcaption><b>The tidal pull</b>0:20 — the lunar bulge fades</figcaption></figure>
+    <figure><img src="mo_07.png" alt="A coastline with a new waterline"><figcaption><b>Smaller, not gone</b>0:26 — the sea stops short</figcaption></figure>
+    <figure><img src="mo_08.png" alt="Earth with its tilted axis marked 23.5 degrees"><figcaption><b>23.5°</b>0:33 — the stabiliser</figcaption></figure>
+    <figure><img src="mo_09.png" alt="The tilt swinging further"><figcaption><b>The swing</b>0:38 — millions of years, not a night</figcaption></figure>
+    <figure><img src="mo_10.png" alt="A total solar eclipse"><figcaption><b>The last eclipse</b>0:43 — corona, then nothing</figcaption></figure>
+    <figure><img src="mo_11.png" alt="Earth alone in space"><figcaption><b>Earth, alone</b>0:49 — no moon anywhere</figcaption></figure>
+    <figure><img src="mo_12.png" alt="Final frame, a small Earth"><figcaption><b>A world without the Moon</b>0:55 — the question stays</figcaption></figure>
+  </div>
+
+  <footer>
+    Film: <a href="moon-gone.mp4">moon-gone.mp4</a> · frames drawn with <code>projects/moon-gone/src/scene.js</code> · voice: Kokoro · mix: <code>projects/moon-gone/audio.py</code>
+  </footer>
+</div>
+</body>
+</html>
