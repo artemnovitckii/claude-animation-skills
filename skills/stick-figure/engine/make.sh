@@ -47,7 +47,9 @@ if [ "${AUDIO_ONLY:-0}" != "1" ] || [ ! -f silent.mp4 ]; then
   done
   for p in "${pids[@]}"; do wait "$p"; done
   [ "$(ls seg/shot_??.mp4 | wc -l)" -eq "$N" ] || { echo "a shot failed to render, see $DIR/seg/log*.txt"; exit 1; }
-  for f in seg/shot_??.mp4; do echo "file '$PWD/$f'"; done > seg/list.txt
+  # ffmpeg on Windows can't open Git Bash's /d/... paths, so write the list with D:/... paths
+  SEG_DIR="$PWD"; command -v cygpath >/dev/null 2>&1 && SEG_DIR="$(cygpath -m "$PWD")"
+  for f in seg/shot_??.mp4; do echo "file '$SEG_DIR/$f'"; done > seg/list.txt
   ffmpeg -v error -y -f concat -safe 0 -i seg/list.txt -c copy silent.mp4
 fi
 
