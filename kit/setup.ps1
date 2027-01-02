@@ -25,9 +25,11 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
 }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'Node.js 18+ is missing: winget install OpenJS.NodeJS.LTS' }
 
-# Real Python (skip the Microsoft Store python3 stub)
-$pyExe = $null; $pyArgs = @()
+# Real Python (skip the Microsoft Store python3 stub). PowerShell 5.1 turns native stderr into
+# errors, so keep the preference Continue and check $LASTEXITCODE on every native install/download
+# below instead of relying on $ErrorActionPreference to stop.
 $ErrorActionPreference = 'Continue'
+$pyExe = $null; $pyArgs = @()
 foreach ($c in @(@('py', '-3'), @('python'))) {
   if (Get-Command $c[0] -ErrorAction SilentlyContinue) {
     $rest = @($c | Select-Object -Skip 1)
@@ -35,9 +37,6 @@ foreach ($c in @(@('py', '-3'), @('python'))) {
     if ($v -match '^\d+$' -and [int]$v -ge 9) { $pyExe = $c[0]; $pyArgs = $rest; break }
   }
 }
-# PowerShell 5.1 turns native stderr into errors, so don't rely on the preference for npm/pip/curl:
-# every native call below checks $LASTEXITCODE explicitly and throws on failure.
-$ErrorActionPreference = 'Continue'
 if (-not $pyExe) { throw 'Python 3.9+ is missing: winget install Python.Python.3.12' }
 
 Push-Location $KIT
