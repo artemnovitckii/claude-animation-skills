@@ -20,14 +20,18 @@ DEFAULTS = {
 
 
 def check(spec):
-    if not isinstance(spec['title'], list) or not 1 <= len(spec['title']) <= 2:
-        sys.exit('spec: "title" takes 1 or 2 short lines')
+    if not isinstance(spec['title'], list) or not 1 <= len(spec['title']) <= 2 or not all(isinstance(line, str) for line in spec['title']):
+        sys.exit('spec: "title" takes 1 or 2 short lines of text')
     for line in spec['title']:
         if len(line) > 16:
             print(f'note: "{line}" is long; the headline shrinks to fit. Keep each line under ~16 characters.')
+    if not isinstance(spec['highlight'], str):
+        sys.exit('spec: "highlight" is a piece of the title, as text')
     if spec['highlight'] and not any(spec['highlight'] in line for line in spec['title']):
         sys.exit(f'spec: "highlight" has to be a piece of the title, exactly as written ("{spec["highlight"]}" is not in it)')
     for k, n in (('label', 18), ('region', 10), ('from', 12), ('to', 12)):
+        if not isinstance(spec[k], str):
+            sys.exit(f'spec: "{k}" is a line of text')
         if len(spec[k]) > n:
             print(f'note: "{k}" over ~{n} characters makes a wide strip; check the sheet')
     for k in ('accent', 'line'):

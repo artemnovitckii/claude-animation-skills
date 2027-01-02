@@ -30,7 +30,7 @@ You need macOS or Linux with **ffmpeg**, **Node.js 18+** and **Python 3.9+**.
 
 ```bash
 brew install ffmpeg node        # if you don't have them
-git clone https://github.com/artemnovitckii/claude-animation-skills.git ~/claude-animation-skills
+git clone https://github.com/doctorsofficejefry-hash/claude-animation-skills.git ~/claude-animation-skills
 cd ~/claude-animation-skills && ./install.sh
 ```
 
@@ -40,7 +40,7 @@ Then open Claude Code anywhere and type a skill's name with your idea.
 - **Voice:** `/stick-figure` and `/zach-3d-films` need a free voice and word timings. They run on your computer with no API key. Run `./install.sh --voice` once (about 1 GB). It needs Python 3.10 to 3.13; macOS's own `python3` is 3.9, so run `brew install python@3.12` if you have nothing newer, and the setup finds it.
 - **Windows:** `/zach-d-films` has its own PowerShell setup (`kit\setup.ps1`, see the "On Windows" section of its `SKILL.md`), and the older quick skills have been run from Git Bash. The rest is only tested on macOS and Linux.
 - **Slow downloads:** if IPv6 stalls on your network, the setup switches to IPv4 by itself. `ANIM_IPV4=1 ./install.sh` forces it.
-- **As a plugin:** run `/plugin marketplace add artemnovitckii/claude-animation-skills`, then `/plugin install animation-skills@claude-animation-skills`. The names get a prefix (`/animation-skills:graph`). The git clone above is the route tested end to end.
+- **As a plugin:** run `/plugin marketplace add doctorsofficejefry-hash/claude-animation-skills`, then `/plugin install animation-skills@claude-animation-skills`. The names get a prefix (`/animation-skills:graph`). The git clone above is the route tested end to end.
 
 ## What to expect
 

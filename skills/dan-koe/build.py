@@ -10,12 +10,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'kit'))
 import anim  # noqa: E402
 
-DEFAULTS = {'lines': ['one choice.', 'then the next.'], 'depth': 9, 'seed': 5, 'light': False}
+DEFAULTS = {'lines': ['one choice.', 'then the next.'], 'depth': 9, 'seed': 5, 'light': False,
+            't0': .3, 'step': .25, 'grow': .27}      # the template reads these from SPEC; one source for the pacing
 
 
 def payoff(spec):
-    """when the last tips land; the template uses the same numbers (T0 .3, STEP .25, GROW .27)"""
-    return .3 + (spec['depth'] - 1) * .25 + .27
+    """when the last tips land (the template's T0/STEP/GROW come from the same spec)"""
+    return spec['t0'] + (spec['depth'] - 1) * spec['step'] + spec['grow']
 
 
 def check(spec):

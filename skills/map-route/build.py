@@ -17,12 +17,16 @@ DEFAULTS = {'destination': None, 'minutes': None, 'distance': None, 'unit': 'km'
 
 
 def check(spec):
-    if not spec['destination'] or spec['minutes'] is None or spec['distance'] is None:
-        sys.exit('spec: "destination", "minutes" and "distance" are required')
+    if not isinstance(spec['destination'], str) or not spec['destination']:
+        sys.exit('spec: "destination" is a line of text')
+    if spec['minutes'] is None or spec['distance'] is None or not isinstance(spec['minutes'], (int, float)) or not isinstance(spec['distance'], (int, float)):
+        sys.exit('spec: "minutes" and "distance" are numbers')
     if not re.fullmatch(r'#[0-9a-fA-F]{6}', spec['accent']):
         sys.exit('spec: "accent" must be a hex colour like "#2f7cf6"')
     if len(spec['destination']) > 26:
         print('note: a destination over ~26 characters makes a wide card; shorten it if the sheet looks cramped')
+    if not isinstance(spec['places'], list) or not all(isinstance(p, str) for p in spec['places']):
+        sys.exit('spec: "places" is a list of up to 5 place names')
     spec['places'] = (list(spec['places']) + [''] * 5)[:5]
 
 

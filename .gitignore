@@ -1,6 +1,5 @@
 kit/node_modules/
 kit/vendor/
-kit/models
 kit/models/
 kit/.venv/
 __pycache__/

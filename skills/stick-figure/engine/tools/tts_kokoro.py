@@ -27,6 +27,9 @@ for i, line in enumerate(lines):
     # trim leading/trailing silence
     a = np.abs(samples); thr = 0.01
     idx = np.where(a > thr)[0]
+    if idx.size == 0:                       # a silent line (empty/blank script entry): keep it whole, don't crash
+        print(f'warning: line {i} is silent; keeping it untrimmed')
+        idx = np.arange(a.size)
     samples = samples[max(0, idx[0] - int(0.02 * sr)): idx[-1] + int(0.05 * sr)]
     sf.write(f"audio/line_{i:02d}.wav", samples, sr)
     meta.append({"i": i, "text": line, "start": round(t, 3), "dur": round(len(samples) / sr, 3)})
