@@ -14,8 +14,6 @@ DUR = (WARP['new_end'] + 0.6 if WARP else 37.4) + 0.6
 N = int(DUR * SR)
 rng = np.random.default_rng(3)
 def T(n): return np.arange(n) / SR
-def env(n, a=.005, d=.2, curve=4):
-    t = T(n); e = np.minimum(1, t / max(a, 1e-4)) * np.exp(-np.maximum(0, t - a) * curve / max(d, 1e-4)); return e
 def place(buf, x, at, g=1.0):
     i = int(toNew(at) * SR); j = min(len(buf), i + len(x))
     if i < 0 or i >= len(buf): return
@@ -44,10 +42,10 @@ def clang(f0=520, dur=1.0):
         x += a * np.sin(2 * np.pi * f0 * r * t + k) * np.exp(-t * d)
     x += hp(rng.standard_normal(n), 2000) * np.exp(-t * 60) * .8
     return x * .5 + thud(90, dur, .7)[:n]
-def pluck(f, dur=.5, bright=.5):
+def pluck(f, dur=.5):
     n = int(dur * SR); p = int(SR / f); buf = rng.uniform(-1, 1, p); out = np.zeros(n)
     for i in range(n):
-        out[i] = buf[i % p]; buf[i % p] = bright * buf[i % p] + (1 - bright) * .5 * (buf[i % p] + buf[(i + 1) % p]) * .996 if False else .5 * (buf[i % p] + buf[(i + 1) % p]) * .995
+        out[i] = buf[i % p]; buf[i % p] = .5 * (buf[i % p] + buf[(i + 1) % p]) * .995
     return out
 def chime(f=1760, dur=.8):
     n = int(dur * SR); t = T(n)
@@ -114,40 +112,13 @@ place(sfx, thud(50, .6, .7), 28.95 + 2.6); place(sfx, clang(180, .5) * .3, 28.95
 # L
 place(sfx, sparkle_sfx(), 32.25 + 3.95, .35)
 
-# ---------------- music (procedural sea-shanty jig, D minor, 6/8) ----------------
-BPM = 132  # dotted-quarter = beat; eighth = 60/BPM/... use eighth duration
-E8 = 60 / BPM / 2 * 1.0  # eighth note seconds (6/8 feel)
+# ---------------- music ----------------
 def midi(m): return 440 * 2 ** ((m - 69) / 12)
-def saw_pad(f, dur, g=.2):
-    n = int(dur * SR); t = T(n); vib = 1 + .004 * np.sin(2 * np.pi * 5.5 * t)
-    ph = np.cumsum(f * vib) / SR; x = 2 * (ph % 1) - 1 + .6 * (2 * ((ph * 1.005) % 1) - 1)
-    x = lp(x, 1400); e = np.minimum(1, t / .06) * np.minimum(1, (dur - t) / .08)
-    return x * e * g
-mel = [62, 65, 69, 67, 65, 64, 62, 64, 65, 64, 62, 61, 62, 65, 69, 72, 70, 69, 67, 65, 64, 62, 61, 62]  # 24 eighths = 4 bars of 6/8
-chords = [(50, 57, 62, 65), (48, 55, 60, 64), (46, 53, 58, 62), (45, 52, 57, 61)]
 plk_cache = {}
 def plk(m, dur):
     k = (m, round(dur, 2))
     if k not in plk_cache: plk_cache[k] = pluck(midi(m), dur)
     return plk_cache[k]
-music = np.zeros(N)
-def jig(t0, t1, g=1.0, mel_on=True, bass_on=True, pad_on=True, drum=True, mel_g=.55):
-    t = t0; i = 0
-    while t < t1:
-        bar = (i // 6) % 4; ch = chords[bar]
-        if bass_on and i % 6 == 0: place(music, plk(ch[0] - 12, E8 * 6) * .7, t, g)
-        if pad_on and i % 6 == 0:
-            for m in ch[1:]: place(music, saw_pad(midi(m), min(E8 * 6, t1 - t)), t, g * .25)
-        if mel_on and i % 3 == 0: place(music, plk(mel[i % 24], E8 * 3) * .8, t, g * mel_g)
-        # light percussion: frame drum on 1 and 4
-        if drum and i % 6 == 0: place(music, thud(100, .12, .15), t, g)
-        t += E8; i += 1
-def drone(t0, t1, g=1.0):
-    n = int((t1 - t0) * SR); t = T(n)
-    x = (np.sin(2 * np.pi * 73.4 * t) + .5 * np.sin(2 * np.pi * 110 * t + 1) + .3 * np.sin(2 * np.pi * 146.8 * t * 1.003)) * (0.7 + .3 * np.sin(2 * np.pi * .3 * t))
-    x *= np.minimum(1, t / .4) * np.minimum(1, (t1 - t0 - t) / .4)
-    place(music, x * .25, t0, g)
-# ---- whimsical comedic underscore (replaces jig) ----
 music = np.zeros(N)
 BEAT = 60 / 104
 def pizz(m, dur=.45, g=1.0):
@@ -222,7 +193,10 @@ vo = hp(vo, 90)
 # gentle compression
 envv = np.abs(signal.hilbert(vo)); envv = lp(envv, 20)
 gain = np.where(envv > .15, (.15 / np.maximum(envv, 1e-6)) ** .4, 1.0); vo = vo * gain
-vo = vo / np.max(np.abs(vo)) * .9
+_vo_pk = np.max(np.abs(vo))
+if _vo_pk <= 0 or not np.isfinite(_vo_pk):
+    raise SystemExit('audio/vo.wav is silent or corrupt; check the voiceover before remixing')
+vo = vo / _vo_pk * .9
 VO = np.zeros(N); VO[:min(N, len(vo))] = vo[:N]
 # duck music under VO
 venv = lp(np.abs(VO), 6); vtrack = np.clip(venv / .05, 0, 1)

@@ -40,9 +40,9 @@ const X0 = 120, X1 = 940, Y0 = 1330, Y1 = 770;            // chart box: 0 at Y0,
 const V = SPEC.values.map(Number);
 const M = SPEC.labels || [];
 const vmax = Math.max(...V) || 1;
-const last = V[V.length - 1] || 1;
+const last = V[V.length - 1];
 const FINAL = SPEC.final != null ? Number(SPEC.final) : last;
-const scale = FINAL / last;                                // the count shows (value under the tip) x scale
+const scale = last !== 0 ? FINAL / last : 1;               // the count shows (value under the tip) x scale; a series ending at 0 still counts down to 0
 const dec = SPEC.decimals || 0;
 const fmt = (x) => (SPEC.prefix || '') + x.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (SPEC.suffix || '');
 // shrink the big number if its widest state would run past the right margin

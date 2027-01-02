@@ -4,7 +4,7 @@ import json, re, difflib, os, shutil, numpy as np, soundfile as sf, sherpa_onnx,
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 KIT = os.path.realpath(os.path.join(ROOT, "..", "..", "..", "kit"))  # the voice models live in kit/models
 src = sys.argv[1] if len(sys.argv) > 1 else 'audio/vo.wav'
-d = glob.glob(os.path.join(KIT, "models", "sherpa-onnx-nemo-parakeet*"))
+d = sorted(glob.glob(os.path.join(KIT, "models", "sherpa-onnx-nemo-parakeet*")))
 if not d: sys.exit(f"the word-timing model is missing: run  bash {KIT}/setup.sh --voice")
 d = d[0]
 rec = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=f"{d}/encoder.int8.onnx", decoder=f"{d}/decoder.int8.onnx",
@@ -49,7 +49,8 @@ for i, (w, li) in enumerate(script):
 json.dump(words, open('audio/words_new.json', 'w'), indent=0)
 if not os.path.exists('audio/words_ref.json'): shutil.copy('audio/words_new.json', 'audio/words_ref.json')  # new reel: this voice becomes the timing reference
 old = json.load(open('audio/words_ref.json'))
-assert len(old) == len(words), f'script changed since the animation was timed ({len(old)} vs {len(words)} words): re-time shots.js or delete audio/words_ref.json'
+if len(old) != len(words):
+    sys.exit(f'script changed since the animation was timed ({len(old)} vs {len(words)} words): re-time shots.js or delete audio/words_ref.json')
 anchors = [[o['s'], n['s']] for o, n in zip(old, words)]
 # keep strictly increasing
 clean = [anchors[0]]

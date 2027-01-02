@@ -28,7 +28,10 @@ def run(cmd, **kw):
 def duration(video):
     r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(video)],
                        capture_output=True, text=True, check=True)
-    return float(r.stdout.strip())
+    d = float(r.stdout.strip())
+    if d <= 0:
+        sys.exit(f'could not read a duration from {video!r}; is it a real video?')
+    return d
 
 
 def link(src, dst):
@@ -55,7 +58,7 @@ def load_spec(path, defaults):
         spec.setdefault(k, v)
     unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template'})
     if unknown:
-        print(f'note: ignoring unknown spec fields: {", ".join(unknown)}')
+        print(f'note: ignoring unknown spec fields: {", ".join(unknown)}', file=sys.stderr)
     return spec
 
 
@@ -121,15 +124,26 @@ def still(video, t, out):
     run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.3f}', '-i', video, '-frames:v', '1', out])
 
 
-def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None):
-    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2]  ->  <spec>.mp4 + <spec>.sheet.jpg"""
-    args = sys.argv[1:]
+def parse_args(argv):
+    """-> (spec_path, snap) for the builder CLI, with a usage error instead of a traceback"""
+    args = argv[1:]
+    usage = f'usage: {Path(argv[0]).name} <spec.json> [--snap 1.5,3.2]'
     if not args or args[0] in ('-h', '--help'):
-        sys.exit(f'usage: {Path(sys.argv[0]).name} <spec.json> [--snap 1.5,3.2]')
-    spec_path = Path(args[0]).resolve()
+        sys.exit(usage)
     snap = None
     if '--snap' in args:
-        snap = [float(x) for x in args[args.index('--snap') + 1].split(',')]
+        i = args.index('--snap') + 1
+        if i >= len(args):
+            sys.exit(usage + '   (--snap needs a value)')
+        snap = [float(x) for x in args[i].split(',') if x.strip()]
+        if not snap:
+            sys.exit(usage + '   (--snap needs a comma-separated list of times)')
+    return Path(args[0]).resolve(), snap
+
+
+def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None):
+    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2]  ->  <spec>.mp4 + <spec>.sheet.jpg"""
+    spec_path, snap = parse_args(sys.argv)
     check_setup(three)
     spec = load_spec(spec_path, defaults)
     if check:
@@ -141,6 +155,7 @@ def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None
     if spec.get('template'):                      # a customised copy of the skill's template, next to the spec
         template = (spec_path.parent / spec['template']).resolve()
     work = spec_path.parent / '.work' / out.stem
+    out.parent.mkdir(parents=True, exist_ok=True)
     prepare(template, spec, dur, work, three)
     if snap:
         snapshots(work, snap, out.with_suffix('.snaps'))

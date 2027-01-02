@@ -19,7 +19,7 @@ PY=$(command -v python3) || { echo "python3 is missing"; exit 1; }
 
 # Some networks offer IPv6 that crawls and then stalls, which leaves curl and pip hanging with no error.
 # Fetch one small file; if that fails while IPv4 works, do every download over IPv4.
-CURL=(curl -fL --retry 3 --connect-timeout 20)
+CURL=(curl -fL --retry 3 --connect-timeout 20 --max-time 900)
 PROBE=https://files.pythonhosted.org/packages/py3/p/pip/pip-24.0-py3-none-any.whl
 if [ "${ANIM_IPV4:-}" != "1" ] && ! curl -fsL -o /dev/null -m 20 "$PROBE" && curl -4 -fsL -o /dev/null -m 20 "$PROBE"; then
   ANIM_IPV4=1

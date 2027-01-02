@@ -225,7 +225,7 @@ function drawChest(ctx, x, y, s, open = 1) {
   for (const bx of [-110, 90]) { rrect(ctx, bx, -150, 22, 150, 4); fillStroke(ctx, '#d9a84a', 4); }
   rrect(ctx, -22, -110, 44, 46, 6); fillStroke(ctx, '#e8c04a', 4);
   // lid (open, tilted back)
-  ctx.save(); ctx.translate(0, -150); ctx.scale(1, -1 + (1 - open) * 2 * 0 + 1 * 0 + 1);
+  ctx.save(); ctx.translate(0, -150); ctx.scale(1, 2 * open - 1);   // open = 1 -> lid drawn above the chest; 0 -> flipped closed
   ctx.beginPath(); ctx.moveTo(-145, 0); ctx.lineTo(145, 0); ctx.lineTo(150, -70 * open - 8); ctx.quadraticCurveTo(0, -120 * open - 10, -150, -70 * open - 8); ctx.closePath(); fillStroke(ctx, '#8a4f24', 6);
   ctx.restore();
   ctx.restore();

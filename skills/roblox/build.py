@@ -3,6 +3,7 @@
 
     python3 build.py <spec.json> [--snap 2.6]
 """
+import re
 import sys
 from pathlib import Path
 
@@ -27,7 +28,8 @@ def check(spec):
             print(f'note: "{line}" is over 14 characters; captions in this style are one or two short words')
     if len(spec['lines'][-1]) > 8:
         print('note: the last caption is big; over ~8 characters it runs off the frame')
-    if not isinstance(spec['board'], list) or len(spec['board']) > 2 or any(len(b) > 9 for b in spec['board']):
+    if (not isinstance(spec['board'], list) or len(spec['board']) > 2
+            or any(not isinstance(b, str) or len(b) > 9 or not re.fullmatch(r'[A-Za-z0-9!?+=\-]*', b) for b in spec['board'])):
         sys.exit('spec: "board" takes up to 2 lines of up to 9 characters (letters, digits and ! ? + - = only)')
 
 

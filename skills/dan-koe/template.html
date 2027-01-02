@@ -32,7 +32,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const out3 = x => 1 - Math.pow(1 - clamp(x), 3);
 const inOut = x => .5 - .5 * Math.cos(Math.PI * clamp(x));
 // one dot, one line, that splits in two at every step: a 9-level branching tree
-const T0 = .3, STEP = .25, GROW = .27;
+const T0 = SPEC.t0, STEP = SPEC.step, GROW = SPEC.grow;
 const segs = [];
 (function grow(x, y, ang, len, d, parent) {
   const s = { x, y, ang, len, d, parent, kids: [] };
